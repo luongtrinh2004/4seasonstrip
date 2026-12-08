@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#
+# Lệnh deploy trên server (cài tại /usr/local/bin/4seasonstrip-deploy).
+# GitHub Actions gọi lệnh này qua SSH; cũng có thể chạy tay bằng root.
+#
+set -euo pipefail
+
+APP_DIR="${APP_DIR:-/var/www/4seasonstrip}"
+
+exec 9>/var/lock/4seasonstrip-deploy.lock
+flock -n 9 || { echo "Đang có một lần deploy khác chạy." >&2; exit 1; }
+
+cd "$APP_DIR"
+git fetch --quiet origin main
+git reset --hard origin/main
+exec bash deploy/deploy.sh

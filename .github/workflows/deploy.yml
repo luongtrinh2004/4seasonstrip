@@ -1,0 +1,54 @@
+name: deploy
+
+# Tự deploy lên VPS khi workflow "tests" chạy thành công trên nhánh main.
+# Có thể chạy tay: Actions → deploy → Run workflow.
+#
+# Secrets cần có (Settings → Secrets and variables → Actions):
+#   VPS_HOST         IP của VPS
+#   VPS_SSH_KEY      private key deploy (chỉ chạy được lệnh deploy trên server)
+#   VPS_KNOWN_HOSTS  dòng host key của VPS (ssh-keyscan)
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Deploy qua SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
+            echo "::error::Chưa cấu hình secrets VPS_HOST / VPS_SSH_KEY / VPS_KNOWN_HOSTS."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "root@${VPS_HOST}" deploy
+
+      - name: Kiểm tra website
+        run: |
+          curl -fsS -o /dev/null --retry 5 --retry-delay 5 --retry-all-errors \
+            -w "Trang chủ: HTTP %{http_code}\n" https://minhchau.phenicar.site/

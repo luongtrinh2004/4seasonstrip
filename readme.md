@@ -11,26 +11,26 @@ Toàn bộ nội dung website được quản lý từ trang quản trị, khôn
 
 ## Ảnh màn hình
 
-| Trang chủ | Chi tiết tour | Dashboard |
-|---|---|---|
-| ![Trang chủ](docs/screenshots/01-trang-chu.png) | ![Chi tiết tour](docs/screenshots/04-chi-tiet-tour.png) | ![Dashboard](docs/screenshots/08-dashboard.png) |
-| **Booking** | **Hóa đơn & thanh toán** | **Báo cáo** |
-| ![Booking](docs/screenshots/10-chi-tiet-booking.png) | ![Hóa đơn](docs/screenshots/12-hoa-don-thanh-toan.png) | ![Báo cáo](docs/screenshots/17-bao-cao.png) |
+| Trang chủ                                            | Chi tiết tour                                           | Dashboard                                       |
+| ---------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| ![Trang chủ](docs/screenshots/01-trang-chu.png)      | ![Chi tiết tour](docs/screenshots/04-chi-tiet-tour.png) | ![Dashboard](docs/screenshots/08-dashboard.png) |
+| **Booking**                                          | **Hóa đơn & thanh toán**                                | **Báo cáo**                                     |
+| ![Booking](docs/screenshots/10-chi-tiet-booking.png) | ![Hóa đơn](docs/screenshots/12-hoa-don-thanh-toan.png)  | ![Báo cáo](docs/screenshots/17-bao-cao.png)     |
 
 Xem thêm trong [`docs/screenshots`](docs/screenshots) và hướng dẫn sử dụng [`docs/Huong-dan-su-dung-4SEASONS-TRIPS.docx`](docs/Huong-dan-su-dung-4SEASONS-TRIPS.docx).
 
 ## Công nghệ
 
-| Thành phần | Phiên bản / thư viện |
-|---|---|
-| Backend | PHP ≥ 8.4, Laravel 13, Fortify (đăng nhập, 2FA) |
-| Frontend | Inertia v3, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts |
-| Database | MySQL 8 (khuyến nghị) hoặc SQLite |
-| Phân quyền | spatie/laravel-permission — vai trò `admin`, `staff` (Sale) |
-| Ảnh | spatie/laravel-medialibrary (thumbnail chạy qua queue) |
-| Xuất file | dompdf (hóa đơn PDF), maatwebsite/excel (báo cáo Excel) |
-| Route typed | Laravel Wayfinder (sinh tự động khi build) |
-| Kiểm thử | Pest, PHPStan (Larastan), Pint, Playwright (E2E) |
+| Thành phần  | Phiên bản / thư viện                                                   |
+| ----------- | ---------------------------------------------------------------------- |
+| Backend     | PHP ≥ 8.4, Laravel 13, Fortify (đăng nhập, 2FA)                        |
+| Frontend    | Inertia v3, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts |
+| Database    | MySQL 8 (khuyến nghị) hoặc SQLite                                      |
+| Phân quyền  | spatie/laravel-permission — vai trò `admin`, `staff` (Sale)            |
+| Ảnh         | spatie/laravel-medialibrary (thumbnail chạy qua queue)                 |
+| Xuất file   | dompdf (hóa đơn PDF), maatwebsite/excel (báo cáo Excel)                |
+| Route typed | Laravel Wayfinder (sinh tự động khi build)                             |
+| Kiểm thử    | Pest, PHPStan (Larastan), Pint, Playwright (E2E)                       |
 
 ## Cài đặt
 
@@ -81,19 +81,19 @@ php artisan queue:work          # xử lý thumbnail ảnh upload
 npm run dev                     # (tùy chọn) khi đang sửa giao diện
 ```
 
-| Trang | URL |
-|---|---|
-| Website | http://127.0.0.1:8000 |
-| Đăng nhập quản trị | http://127.0.0.1:8000/login |
-| Dashboard | http://127.0.0.1:8000/admin/dashboard |
+| Trang              | URL                                   |
+| ------------------ | ------------------------------------- |
+| Website            | http://127.0.0.1:8000                 |
+| Đăng nhập quản trị | http://127.0.0.1:8000/login           |
+| Dashboard          | http://127.0.0.1:8000/admin/dashboard |
 
 ### Tài khoản mặc định (do seeder tạo)
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Admin | admin@gmail.com | 123456 |
-| Admin | admin@travel.com | password |
-| Sale | staff@travel.com | password |
+| Vai trò | Email            | Mật khẩu |
+| ------- | ---------------- | -------- |
+| Admin   | admin@gmail.com  | 123456   |
+| Admin   | admin@travel.com | password |
+| Sale    | staff@travel.com | password |
 
 > ⚠️ Đây là tài khoản **chỉ dùng cho môi trường phát triển**. Khi triển khai thật, hãy đổi mật khẩu ngay (Cài đặt → Bảo mật) hoặc sửa `database/seeders` trước khi seed. Chức năng tự đăng ký tài khoản đã được tắt; tài khoản nhân viên do Admin tạo.
 
