@@ -18,7 +18,7 @@ export default function About({
             <section className="bg-slate-950 px-5 py-20 text-white sm:px-8 sm:py-28">
                 <div className="mx-auto grid max-w-7xl gap-5">
                     <p className="text-sm font-semibold tracking-widest text-emerald-300 uppercase">
-                        Tentang Kami
+                        Giới thiệu
                     </p>
                     <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
                         {content.title}
@@ -32,7 +32,7 @@ export default function About({
                 <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
                     <article className="grid gap-6 rounded-3xl border border-slate-200 bg-white p-7 sm:p-10">
                         <h2 className="text-2xl font-semibold text-slate-950">
-                            Kenali perjalanan kami
+                            Câu chuyện của chúng tôi
                         </h2>
                         <p className="leading-8 whitespace-pre-line text-slate-600">
                             {content.description}
@@ -44,22 +44,22 @@ export default function About({
                             aria-hidden="true"
                         />
                         <h2 className="text-2xl font-semibold">
-                            Rencanakan perjalanan Anda
+                            Lên kế hoạch cho chuyến đi của bạn
                         </h2>
                         <p className="leading-7 text-emerald-100">
-                            Temukan paket yang sesuai atau diskusikan kebutuhan
-                            perjalanan Anda bersama tim kami.
+                            Chọn tour phù hợp hoặc trao đổi trực tiếp với đội
+                            ngũ tư vấn để có hành trình như ý.
                         </p>
                         <Link
                             href={packages()}
                             className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
-                            Lihat paket wisata{' '}
+                            Xem các tour du lịch{' '}
                             <ArrowRight className="size-4" aria-hidden="true" />
                         </Link>
-                        {site.whatsapp_url && (
+                        {site.zalo_url && (
                             <a
-                                href={site.whatsapp_url}
+                                href={site.zalo_url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -68,7 +68,7 @@ export default function About({
                                     className="size-5"
                                     aria-hidden="true"
                                 />
-                                Chat WhatsApp
+                                Chat qua Zalo
                             </a>
                         )}
                     </aside>

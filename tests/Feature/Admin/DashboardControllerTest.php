@@ -22,12 +22,12 @@ test('staff sees localized dates, operational statistics, and prioritized dashbo
     $this->travelTo(CarbonImmutable::parse('2026-09-15 12:00:00'));
     $staff = dashboardModuleUser('staff@travel.com');
     $customer = Customer::factory()->create([
-        'name' => 'Siti Rahma',
-        'phone' => '+628123456789',
+        'name' => 'Nguyễn Thị Lan',
+        'phone' => '0912345678',
     ]);
     $package = Package::factory()->create([
-        'title' => 'Trip Bali',
-        'destination' => 'Bali',
+        'title' => 'Tour Đà Nẵng',
+        'destination' => 'Đà Nẵng',
     ]);
 
     $oldestPending = Booking::factory()->for($customer)->for($package)->create([
@@ -91,8 +91,8 @@ test('staff sees localized dates, operational statistics, and prioritized dashbo
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard')
-            ->where('today_label', 'Selasa, 15 September 2026')
-            ->where('month_label', 'September 2026')
+            ->where('today_label', 'Thứ Ba, 15/09/2026')
+            ->where('month_label', 'Tháng 9/2026')
             ->where('statistics', [
                 'pending_bookings' => 2,
                 'upcoming_departures' => 3,

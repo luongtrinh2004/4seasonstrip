@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatCurrency } from '@/lib/format';
 import { store } from '@/routes/packages/bookings';
 
 export type PublicBookingOptions = {
@@ -16,7 +17,7 @@ export type PublicBookingOptions = {
 const contactFields = [
     {
         name: 'name',
-        label: 'Nama lengkap',
+        label: 'Họ và tên',
         type: 'text',
         required: true,
         maxLength: 255,
@@ -24,7 +25,7 @@ const contactFields = [
     },
     {
         name: 'phone',
-        label: 'Nomor telepon / WhatsApp',
+        label: 'Số điện thoại / Zalo',
         type: 'tel',
         required: true,
         maxLength: 30,
@@ -91,18 +92,18 @@ export default function PublicBookingForm({
             onHttpException: (response) => {
                 setFailure(
                     response.status === 429
-                        ? 'Terlalu banyak pengajuan. Tunggu beberapa saat sebelum mencoba lagi.'
+                        ? 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi một lát rồi thử lại.'
                         : response.status === 419
-                          ? 'Sesi telah berakhir. Muat ulang halaman sebelum mengirim kembali.'
+                          ? 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang trước khi gửi lại.'
                           : response.status === 404
-                            ? 'Paket ini sudah tidak tersedia. Silakan pilih paket lainnya.'
-                            : 'Pengajuan belum dapat dipastikan. Coba kirim kembali atau hubungi admin.',
+                            ? 'Tour này hiện không còn mở bán. Vui lòng chọn tour khác.'
+                            : 'Chưa thể xác nhận yêu cầu của bạn. Vui lòng gửi lại hoặc liên hệ với chúng tôi.',
                 );
                 return false;
             },
             onNetworkError: () => {
                 setFailure(
-                    'Koneksi terputus. Periksa internet lalu kirim kembali; pengajuan yang sama tidak akan dibuat dua kali.',
+                    'Mất kết nối. Vui lòng kiểm tra Internet rồi gửi lại; cùng một yêu cầu sẽ không bị tạo hai lần.',
                 );
                 return false;
             },
@@ -120,11 +121,11 @@ export default function PublicBookingForm({
                     id="booking-heading"
                     className="text-2xl font-semibold text-slate-950"
                 >
-                    Ajukan booking
+                    Đặt tour
                 </h2>
                 <p className="text-sm leading-6 text-slate-600">
-                    Keberangkatan boleh hari ini. Pengajuan menunggu konfirmasi
-                    ketersediaan dari admin.
+                    Có thể khởi hành ngay từ hôm nay. Yêu cầu đặt tour sẽ được
+                    chúng tôi xác nhận chỗ trước khi chốt lịch.
                 </p>
             </div>
             {success && (
@@ -132,8 +133,8 @@ export default function PublicBookingForm({
                     role="status"
                     className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800"
                 >
-                    Pengajuan booking diterima. Admin akan menghubungi Anda
-                    untuk mengonfirmasi ketersediaan dan keberangkatan.
+                    Đã nhận yêu cầu đặt tour. Chúng tôi sẽ liên hệ với bạn để
+                    xác nhận chỗ và lịch khởi hành.
                 </p>
             )}
             <form onSubmit={submit} className="grid gap-5">
@@ -153,7 +154,7 @@ export default function PublicBookingForm({
                     disabled={form.processing}
                     className="grid gap-5 disabled:opacity-70"
                 >
-                    <legend className="sr-only">Data pengajuan booking</legend>
+                    <legend className="sr-only">Thông tin đặt tour</legend>
                     {contactFields.map((field) => (
                         <div key={field.name} className="grid gap-2">
                             <Label htmlFor={`booking-${field.name}`}>
@@ -175,9 +176,9 @@ export default function PublicBookingForm({
                             />
                             {field.name === 'phone' && (
                                 <p className="text-xs text-slate-500">
-                                    Gunakan angka; tanda + boleh di awal untuk
-                                    kode negara. Contoh: 081234567890 atau
-                                    +6281234567890.
+                                    Nhập số điện thoại Việt Nam, có thể bắt đầu
+                                    bằng +84. Ví dụ: 0912345678 hoặc
+                                    +84912345678.
                                 </p>
                             )}
                             <InputError
@@ -188,7 +189,7 @@ export default function PublicBookingForm({
                     ))}
                     <div className="grid gap-2">
                         <Label htmlFor="booking-address">
-                            Alamat (opsional)
+                            Địa chỉ (không bắt buộc)
                         </Label>
                         <textarea
                             id="booking-address"
@@ -211,9 +212,7 @@ export default function PublicBookingForm({
                     </div>
                     <div className="grid gap-5 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="booking-date">
-                                Tanggal keberangkatan
-                            </Label>
+                            <Label htmlFor="booking-date">Ngày khởi hành</Label>
                             <div className="relative">
                                 <Input
                                     ref={departureDateInput}
@@ -238,7 +237,7 @@ export default function PublicBookingForm({
                                     variant="ghost"
                                     size="icon"
                                     className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-slate-500 hover:text-emerald-700"
-                                    aria-label="Buka kalender tanggal keberangkatan"
+                                    aria-label="Mở lịch chọn ngày khởi hành"
                                     aria-controls="booking-date"
                                     onClick={() => {
                                         const input =
@@ -266,7 +265,7 @@ export default function PublicBookingForm({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="booking-participants">
-                                Jumlah peserta (1–{options.max_participants})
+                                Số khách (1–{options.max_participants})
                             </Label>
                             <Input
                                 id="booking-participants"
@@ -296,29 +295,22 @@ export default function PublicBookingForm({
                         aria-live="polite"
                         className="rounded-xl bg-slate-50 p-4 font-semibold text-slate-800"
                     >
-                        Estimasi total:{' '}
+                        Tổng tiền dự kiến:{' '}
                         {validCount
-                            ? new Intl.NumberFormat('id-ID', {
-                                  style: 'currency',
-                                  currency: 'IDR',
-                                  maximumFractionDigits: 0,
-                              }).format(Number(price) * participantCount)
+                            ? formatCurrency(Number(price) * participantCount)
                             : '—'}
                     </p>
                     <p className="text-xs leading-6 text-slate-500">
-                        Data kontak Anda digunakan untuk memproses pengajuan
-                        booking dan menghubungi Anda terkait perjalanan ini.
-                        Pengajuan belum menjamin ketersediaan hingga
-                        dikonfirmasi admin.
+                        Thông tin liên hệ của bạn chỉ được dùng để xử lý yêu cầu
+                        đặt tour và liên lạc về chuyến đi này. Chỗ chỉ được giữ
+                        sau khi chúng tôi xác nhận.
                     </p>
                     <Button
                         type="submit"
                         disabled={form.processing}
                         className="rounded-full bg-emerald-700 text-white hover:bg-emerald-800"
                     >
-                        {form.processing
-                            ? 'Mengirim pengajuan…'
-                            : 'Ajukan booking'}
+                        {form.processing ? 'Đang gửi…' : 'Đặt tour'}
                     </Button>
                 </fieldset>
             </form>

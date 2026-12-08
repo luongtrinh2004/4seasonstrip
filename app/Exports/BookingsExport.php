@@ -22,6 +22,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /** @implements WithMapping<Booking> */
 class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidths, WithFreezePane, WithHeadings, WithMapping, WithStyles, WithTitle
 {
+    public const CURRENCY_FORMAT = '#,##0 "₫"';
+
     public function __construct(
         public readonly string $startDate,
         public readonly string $endDate,
@@ -50,20 +52,20 @@ class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidth
     public function headings(): array
     {
         return [
-            'No.',
-            'Tanggal Booking',
-            'Customer',
-            'Telepon',
-            'Package',
-            'Tujuan',
-            'Tanggal Berangkat',
-            'Peserta',
-            'Status Booking',
-            'Total Booking',
-            'Nomor Invoice',
-            'Status Invoice',
-            'Sudah Dibayar',
-            'Sisa Tagihan',
+            'STT',
+            'Ngày đặt',
+            'Khách hàng',
+            'Số điện thoại',
+            'Tour',
+            'Điểm đến',
+            'Ngày khởi hành',
+            'Số khách',
+            'Trạng thái booking',
+            'Tổng tiền',
+            'Số hóa đơn',
+            'Trạng thái hóa đơn',
+            'Đã thanh toán',
+            'Còn phải thu',
         ];
     }
 
@@ -98,12 +100,12 @@ class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidth
     public function columnFormats(): array
     {
         return [
-            'B' => 'dd mmmm yyyy',
-            'G' => 'dd mmmm yyyy',
+            'B' => 'dd/mm/yyyy',
+            'G' => 'dd/mm/yyyy',
             'H' => '#,##0',
-            'J' => '"Rp" #,##0',
-            'M' => '"Rp" #,##0',
-            'N' => '"Rp" #,##0',
+            'J' => self::CURRENCY_FORMAT,
+            'M' => self::CURRENCY_FORMAT,
+            'N' => self::CURRENCY_FORMAT,
         ];
     }
 
@@ -160,7 +162,7 @@ class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidth
 
     public function title(): string
     {
-        return 'Laporan Booking';
+        return 'Báo cáo booking';
     }
 
     private function spreadsheetSafeText(?string $value): string
@@ -175,10 +177,10 @@ class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidth
     private function bookingStatusLabel(string $status): string
     {
         return match ($status) {
-            'pending' => 'Pending',
-            'confirmed' => 'Dikonfirmasi',
-            'cancelled' => 'Dibatalkan',
-            'completed' => 'Selesai',
+            'pending' => 'Chờ xác nhận',
+            'confirmed' => 'Đã xác nhận',
+            'cancelled' => 'Đã hủy',
+            'completed' => 'Hoàn thành',
             default => $status,
         };
     }
@@ -186,9 +188,9 @@ class BookingsExport implements FromQuery, WithColumnFormatting, WithColumnWidth
     private function invoiceStatusLabel(string $status): string
     {
         return match ($status) {
-            'unpaid' => 'Belum dibayar',
-            'paid' => 'Lunas',
-            'overdue' => 'Jatuh tempo',
+            'unpaid' => 'Chưa thanh toán',
+            'paid' => 'Đã thanh toán',
+            'overdue' => 'Quá hạn',
             default => $status,
         };
     }

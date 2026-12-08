@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Rules\GoogleMapsUrl;
+use App\Support\VietnamesePhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,7 +31,7 @@ class UpdateSiteSettingsRequest extends FormRequest
             'google_maps_url' => ['nullable', 'url:http,https', 'max:2048', new GoogleMapsUrl],
             'company_phone' => ['nullable', 'string', 'max:30'],
             'company_email' => ['nullable', 'email', 'max:255'],
-            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'zalo_number' => ['nullable', 'string', 'regex:'.VietnamesePhone::REGEX],
             'facebook_url' => ['nullable', 'url:http,https', 'max:2048'],
             'instagram_url' => ['nullable', 'url:http,https', 'max:2048'],
             'tiktok_url' => ['nullable', 'url:http,https', 'max:2048'],
@@ -48,6 +49,26 @@ class UpdateSiteSettingsRequest extends FormRequest
             'home_cta_button_text' => ['required', 'string', 'max:100'],
             'seo_default_title' => ['required', 'string', 'max:255'],
             'seo_default_description' => ['required', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * Chuẩn hóa số Zalo về dạng 0xxxxxxxxx trước khi kiểm tra.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('zalo_number')) {
+            $this->merge(['zalo_number' => VietnamesePhone::normalize($this->input('zalo_number'))]);
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'zalo_number.regex' => 'Số Zalo không hợp lệ, ví dụ: 0909123456.',
         ];
     }
 }

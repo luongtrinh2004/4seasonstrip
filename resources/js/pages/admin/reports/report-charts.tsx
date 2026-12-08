@@ -11,6 +11,13 @@ import {
     YAxis,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    formatCompactNumber,
+    formatCurrency,
+    formatDate,
+    formatMonthYear,
+    formatShortDate,
+} from '@/lib/format';
 
 export type ReportChartPoint = {
     start_date: string;
@@ -35,17 +42,6 @@ const chartColors = {
     revenue: '#0d9488',
 };
 
-const currency = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-});
-
-const compactNumber = new Intl.NumberFormat('id-ID', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
-
 const tooltipStyle = {
     backgroundColor: 'var(--card)',
     border: '1px solid var(--border)',
@@ -58,10 +54,9 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
         <div className="grid gap-6 xl:grid-cols-2">
             <Card>
                 <CardHeader>
-                    <CardTitle>Tren booking per status</CardTitle>
+                    <CardTitle>Xu hướng booking theo trạng thái</CardTitle>
                     <p className="text-muted-foreground text-sm">
-                        Komposisi booking {granularityLabel(charts.granularity)}
-                        .
+                        Cơ cấu booking {granularityLabel(charts.granularity)}.
                     </p>
                 </CardHeader>
                 <CardContent>
@@ -115,28 +110,28 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
                                 />
                                 <Bar
                                     dataKey="pending"
-                                    name="Pending"
+                                    name="Chờ xác nhận"
                                     stackId="booking"
                                     fill={chartColors.pending}
                                     maxBarSize={28}
                                 />
                                 <Bar
                                     dataKey="confirmed"
-                                    name="Dikonfirmasi"
+                                    name="Đã xác nhận"
                                     stackId="booking"
                                     fill={chartColors.confirmed}
                                     maxBarSize={28}
                                 />
                                 <Bar
                                     dataKey="completed"
-                                    name="Selesai"
+                                    name="Hoàn thành"
                                     stackId="booking"
                                     fill={chartColors.completed}
                                     maxBarSize={28}
                                 />
                                 <Bar
                                     dataKey="cancelled"
-                                    name="Dibatalkan"
+                                    name="Đã hủy"
                                     stackId="booking"
                                     fill={chartColors.cancelled}
                                     maxBarSize={28}
@@ -150,9 +145,9 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Tren pendapatan</CardTitle>
+                    <CardTitle>Xu hướng doanh thu</CardTitle>
                     <p className="text-muted-foreground text-sm">
-                        Pembayaran berhasil dikelompokkan berdasarkan tanggal
+                        Các khoản thanh toán thành công, nhóm theo ngày tạo
                         booking.
                     </p>
                 </CardHeader>
@@ -204,7 +199,7 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
                                 />
                                 <YAxis
                                     tickFormatter={(value: number) =>
-                                        `Rp${compactNumber.format(value)}`
+                                        `${formatCompactNumber(value)} ₫`
                                     }
                                     tickLine={false}
                                     axisLine={false}
@@ -225,7 +220,7 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
                                 <Area
                                     type="monotone"
                                     dataKey="revenue"
-                                    name="Revenue"
+                                    name="Doanh thu"
                                     stroke={chartColors.revenue}
                                     strokeWidth={3}
                                     fill="url(#report-revenue-area)"
@@ -242,9 +237,9 @@ export function ReportCharts({ charts }: { charts: ReportChartData }) {
 
 function granularityLabel(granularity: ReportChartData['granularity']) {
     return {
-        day: 'per hari',
-        week: 'per minggu',
-        month: 'per bulan',
+        day: 'theo ngày',
+        week: 'theo tuần',
+        month: 'theo tháng',
     }[granularity];
 }
 
@@ -252,16 +247,11 @@ function formatTick(
     value: string,
     granularity: ReportChartData['granularity'],
 ) {
-    const date = new Date(`${value}T00:00:00`);
-
     if (granularity === 'month') {
-        return date.toLocaleDateString('id-ID', {
-            month: 'short',
-            year: '2-digit',
-        });
+        return formatMonthYear(value);
     }
 
-    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    return formatShortDate(value);
 }
 
 function formatTooltipLabel(value: unknown, charts: ReportChartData) {
@@ -275,21 +265,13 @@ function formatTooltipLabel(value: unknown, charts: ReportChartData) {
         return formatTick(value, charts.granularity);
     }
 
-    const start = new Date(`${point.start_date}T00:00:00`);
-    const end = new Date(`${point.end_date}T00:00:00`);
-    const options: Intl.DateTimeFormatOptions = {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    };
-
     if (charts.granularity === 'day') {
-        return start.toLocaleDateString('id-ID', options);
+        return formatDate(point.start_date);
     }
 
-    return `${start.toLocaleDateString('id-ID', options)}–${end.toLocaleDateString('id-ID', options)}`;
+    return `${formatDate(point.start_date)} – ${formatDate(point.end_date)}`;
 }
 
 function formatRevenueTooltip(value: unknown): [string, string] {
-    return [currency.format(Number(value ?? 0)), 'Revenue'];
+    return [formatCurrency(Number(value ?? 0)), 'Doanh thu'];
 }

@@ -12,12 +12,12 @@ export default function EditPackage({
 }) {
     return (
         <>
-            <Head title={`Edit ${packageData.title}`} />
+            <Head title={`Sửa tour: ${packageData.title}`} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Edit package"
-                    description="Perbarui informasi, status, cover, atau gallery package."
+                    title="Sửa tour"
+                    description="Cập nhật thông tin, trạng thái, ảnh đại diện hoặc album ảnh của tour."
                 />
                 <PackageForm packageData={packageData} />
             </div>
@@ -27,7 +27,7 @@ export default function EditPackage({
 
 EditPackage.layout = ({ package: packageData }: { package: PackageData }) => ({
     breadcrumbs: [
-        { title: 'Packages', href: index() },
+        { title: 'Quản lý tour', href: index() },
         { title: packageData.title, href: edit(packageData.id) },
     ],
 });

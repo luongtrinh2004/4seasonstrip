@@ -24,7 +24,7 @@ type SiteSettingsForm = {
     google_maps_url: string | null;
     company_phone: string | null;
     company_email: string | null;
-    whatsapp_number: string | null;
+    zalo_number: string | null;
     facebook_url: string | null;
     instagram_url: string | null;
     tiktok_url: string | null;
@@ -51,12 +51,12 @@ type Props = {
 export default function SiteSettings({ settings }: Props) {
     return (
         <>
-            <Head title="Site settings" />
+            <Head title="Cấu hình website" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Site settings"
-                    description="Kelola identitas bisnis, informasi kontak, media sosial, dan konten utama landing page."
+                    title="Cấu hình website"
+                    description="Quản lý thông tin doanh nghiệp, thông tin liên hệ, mạng xã hội và nội dung chính của trang chủ."
                 />
 
                 <Form<SiteSettingsForm>
@@ -69,16 +69,17 @@ export default function SiteSettings({ settings }: Props) {
                         <>
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Identitas bisnis</CardTitle>
+                                    <CardTitle>
+                                        Thông tin doanh nghiệp
+                                    </CardTitle>
                                     <CardDescription>
-                                        Informasi utama yang ditampilkan kepada
-                                        pelanggan.
+                                        Thông tin chính hiển thị cho khách hàng.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5 md:grid-cols-2">
                                     <Field
                                         id="company_name"
-                                        label="Nama perusahaan"
+                                        label="Tên công ty"
                                         error={errors.company_name}
                                     >
                                         <Input
@@ -91,7 +92,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="company_tagline"
-                                        label="Tagline"
+                                        label="Khẩu hiệu"
                                         error={errors.company_tagline}
                                     >
                                         <Input
@@ -120,13 +121,14 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="company_phone"
-                                        label="Nomor telepon"
+                                        label="Số điện thoại"
                                         error={errors.company_phone}
                                     >
                                         <Input
                                             id="company_phone"
                                             name="company_phone"
                                             type="tel"
+                                            placeholder="0912345678"
                                             defaultValue={
                                                 settings.company_phone ?? ''
                                             }
@@ -134,23 +136,24 @@ export default function SiteSettings({ settings }: Props) {
                                     </Field>
 
                                     <Field
-                                        id="whatsapp_number"
-                                        label="Nomor WhatsApp"
-                                        error={errors.whatsapp_number}
+                                        id="zalo_number"
+                                        label="Số Zalo"
+                                        error={errors.zalo_number}
                                     >
                                         <Input
-                                            id="whatsapp_number"
-                                            name="whatsapp_number"
+                                            id="zalo_number"
+                                            name="zalo_number"
                                             type="tel"
+                                            placeholder="0909123456"
                                             defaultValue={
-                                                settings.whatsapp_number ?? ''
+                                                settings.zalo_number ?? ''
                                             }
                                         />
                                     </Field>
 
                                     <Field
                                         id="company_address"
-                                        label="Alamat"
+                                        label="Địa chỉ"
                                         error={errors.company_address}
                                         className="md:col-span-2"
                                     >
@@ -165,7 +168,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="google_maps_url"
-                                        label="Link Google Maps"
+                                        label="Liên kết Google Maps"
                                         error={errors.google_maps_url}
                                         className="md:col-span-2"
                                     >
@@ -184,16 +187,16 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Tentang perusahaan</CardTitle>
+                                    <CardTitle>Giới thiệu công ty</CardTitle>
                                     <CardDescription>
-                                        Perkenalan singkat yang muncul pada
-                                        halaman utama.
+                                        Đoạn giới thiệu ngắn hiển thị trên trang
+                                        chủ.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5">
                                     <Field
                                         id="about_title"
-                                        label="Judul tentang kami"
+                                        label="Tiêu đề giới thiệu"
                                         error={errors.about_title}
                                     >
                                         <Input
@@ -206,7 +209,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="about_description"
-                                        label="Deskripsi tentang kami"
+                                        label="Nội dung giới thiệu"
                                         error={errors.about_description}
                                     >
                                         <Textarea
@@ -224,16 +227,18 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Judul section Home</CardTitle>
+                                    <CardTitle>
+                                        Tiêu đề các khu vực trang chủ
+                                    </CardTitle>
                                     <CardDescription>
-                                        Atur copy untuk paket unggulan dan
-                                        testimoni pelanggan.
+                                        Thiết lập nội dung cho khu vực tour nổi
+                                        bật và đánh giá khách hàng.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5 md:grid-cols-2">
                                     <Field
                                         id="home_packages_title"
-                                        label="Judul paket unggulan"
+                                        label="Tiêu đề tour nổi bật"
                                         error={errors.home_packages_title}
                                     >
                                         <Input
@@ -248,7 +253,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_testimonials_title"
-                                        label="Judul testimoni"
+                                        label="Tiêu đề đánh giá khách hàng"
                                         error={errors.home_testimonials_title}
                                     >
                                         <Input
@@ -263,7 +268,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_packages_subtitle"
-                                        label="Deskripsi paket unggulan"
+                                        label="Mô tả tour nổi bật"
                                         error={errors.home_packages_subtitle}
                                     >
                                         <Textarea
@@ -278,7 +283,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_testimonials_subtitle"
-                                        label="Deskripsi testimoni"
+                                        label="Mô tả đánh giá khách hàng"
                                         error={
                                             errors.home_testimonials_subtitle
                                         }
@@ -297,16 +302,18 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Call to action</CardTitle>
+                                    <CardTitle>
+                                        Lời kêu gọi hành động (CTA)
+                                    </CardTitle>
                                     <CardDescription>
-                                        Ajakan konsultasi yang ditampilkan
-                                        menjelang footer.
+                                        Lời mời nhận tư vấn hiển thị phía trên
+                                        chân trang.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5 md:grid-cols-2">
                                     <Field
                                         id="home_cta_title"
-                                        label="Judul CTA"
+                                        label="Tiêu đề CTA"
                                         error={errors.home_cta_title}
                                     >
                                         <Input
@@ -321,7 +328,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_cta_button_text"
-                                        label="Teks tombol CTA"
+                                        label="Chữ trên nút CTA"
                                         error={errors.home_cta_button_text}
                                     >
                                         <Input
@@ -336,7 +343,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_cta_description"
-                                        label="Deskripsi CTA"
+                                        label="Mô tả CTA"
                                         error={errors.home_cta_description}
                                         className="md:col-span-2"
                                     >
@@ -354,16 +361,16 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>SEO default</CardTitle>
+                                    <CardTitle>SEO mặc định</CardTitle>
                                     <CardDescription>
-                                        Judul dan deskripsi hasil pencarian
-                                        untuk halaman utama.
+                                        Tiêu đề và mô tả hiển thị trên kết quả
+                                        tìm kiếm cho trang chủ.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5">
                                     <Field
                                         id="seo_default_title"
-                                        label="SEO title"
+                                        label="Tiêu đề SEO"
                                         error={errors.seo_default_title}
                                     >
                                         <Input
@@ -378,7 +385,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="seo_default_description"
-                                        label="Meta description"
+                                        label="Mô tả SEO (meta description)"
                                         error={errors.seo_default_description}
                                     >
                                         <Textarea
@@ -395,16 +402,17 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Konten hero</CardTitle>
+                                    <CardTitle>
+                                        Nội dung banner đầu trang
+                                    </CardTitle>
                                     <CardDescription>
-                                        Judul dan deskripsi pembuka pada landing
-                                        page.
+                                        Tiêu đề và mô tả mở đầu trên trang chủ.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5">
                                     <Field
                                         id="hero_title"
-                                        label="Judul hero"
+                                        label="Tiêu đề chính"
                                         error={errors.hero_title}
                                     >
                                         <Input
@@ -417,7 +425,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="hero_subtitle"
-                                        label="Subjudul hero"
+                                        label="Tiêu đề phụ"
                                         error={errors.hero_subtitle}
                                     >
                                         <Textarea
@@ -433,10 +441,10 @@ export default function SiteSettings({ settings }: Props) {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Media sosial</CardTitle>
+                                    <CardTitle>Mạng xã hội</CardTitle>
                                     <CardDescription>
-                                        Gunakan URL lengkap yang diawali http://
-                                        atau https://.
+                                        Nhập URL đầy đủ, bắt đầu bằng http://
+                                        hoặc https://.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5 md:grid-cols-2">
@@ -504,13 +512,11 @@ export default function SiteSettings({ settings }: Props) {
 
                             <div className="flex items-center gap-4">
                                 <Button disabled={processing || !isDirty}>
-                                    {processing
-                                        ? 'Menyimpan...'
-                                        : 'Simpan perubahan'}
+                                    {processing ? 'Đang lưu…' : 'Lưu thay đổi'}
                                 </Button>
                                 {recentlySuccessful && (
                                     <p className="text-muted-foreground text-sm">
-                                        Perubahan tersimpan.
+                                        Đã lưu thay đổi.
                                     </p>
                                 )}
                             </div>
@@ -547,7 +553,7 @@ function Field({
 SiteSettings.layout = {
     breadcrumbs: [
         {
-            title: 'Site settings',
+            title: 'Cấu hình website',
             href: edit(),
         },
     ],

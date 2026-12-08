@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { CustomerData } from '@/pages/admin/customers/customer-form';
+import { formatPhone } from '@/lib/format';
 import { create, edit } from '@/routes/admin/customers';
 
 export default function CustomersIndex({
@@ -24,7 +25,11 @@ export default function CustomersIndex({
     const { auth } = usePage().props;
 
     function deleteCustomer(customer: CustomerData) {
-        if (!window.confirm(`Hapus customer "${customer.name}"?`)) {
+        if (
+            !window.confirm(
+                `Bạn có chắc muốn xóa khách hàng "${customer.name}"? Thao tác này không thể hoàn tác.`,
+            )
+        ) {
             return;
         }
 
@@ -33,18 +38,18 @@ export default function CustomersIndex({
 
     return (
         <>
-            <Head title="Customers" />
+            <Head title="Khách hàng" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Customers"
-                        description="Kelola identitas pelanggan dan riwayat jumlah booking."
+                        title="Khách hàng"
+                        description="Quản lý thông tin khách hàng và số lượng booking."
                     />
                     {auth.permissions.createCustomers && (
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                Buat customer
+                                Thêm khách hàng
                             </Link>
                         </Button>
                     )}
@@ -59,10 +64,10 @@ export default function CustomersIndex({
                                 </div>
                                 <div>
                                     <h2 className="font-semibold">
-                                        Belum ada customer
+                                        Chưa có khách hàng nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Tambahkan customer pertama untuk membuat
+                                        Thêm khách hàng đầu tiên để bắt đầu tạo
                                         booking.
                                     </p>
                                 </div>
@@ -88,7 +93,7 @@ export default function CustomersIndex({
                                     <div className="text-muted-foreground grid gap-2 text-sm">
                                         <span className="flex items-center gap-2">
                                             <Phone className="size-4" />
-                                            {customer.phone}
+                                            {formatPhone(customer.phone)}
                                         </span>
                                         {customer.email && (
                                             <span className="flex items-center gap-2">
@@ -112,7 +117,7 @@ export default function CustomersIndex({
                                             >
                                                 <Link href={edit(customer.id)}>
                                                     <Pencil />
-                                                    Edit
+                                                    Sửa
                                                 </Link>
                                             </Button>
                                         )}
@@ -128,7 +133,7 @@ export default function CustomersIndex({
                                                 }
                                             >
                                                 <Trash2 />
-                                                Hapus
+                                                Xóa
                                             </Button>
                                         )}
                                     </div>

@@ -24,8 +24,8 @@ describe('index and access', function () {
     test('staff can view booking details with customer and package data', function () {
         $this->withoutVite();
         $staff = bookingModuleUser('staff@travel.com');
-        $customer = Customer::factory()->create(['name' => 'Siti Rahma']);
-        $package = Package::factory()->create(['title' => 'Trip Bali']);
+        $customer = Customer::factory()->create(['name' => 'Nguyễn Thị Lan']);
+        $package = Package::factory()->create(['title' => 'Tour Đà Nẵng']);
         $booking = Booking::factory()->for($customer)->for($package)->create();
 
         $this->actingAs($staff)
@@ -33,8 +33,8 @@ describe('index and access', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/bookings/show')
                 ->where('booking.id', $booking->id)
-                ->where('booking.customer.name', 'Siti Rahma')
-                ->where('booking.package.title', 'Trip Bali'));
+                ->where('booking.customer.name', 'Nguyễn Thị Lan')
+                ->where('booking.package.title', 'Tour Đà Nẵng'));
     });
 
     test('staff cannot delete bookings', function () {
@@ -149,7 +149,7 @@ describe('status flow and deletion', function () {
         $this->actingAs($staff)
             ->patch(route('admin.bookings.status.update', $booking), ['status' => 'completed'])
             ->assertSessionHasErrors([
-                'status' => 'This booking status transition is not allowed.',
+                'status' => 'Không thể chuyển booking sang trạng thái này.',
             ]);
 
         expect($booking->refresh()->status)->toBe('pending');

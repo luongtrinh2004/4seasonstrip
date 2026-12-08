@@ -74,11 +74,13 @@ class DashboardController extends Controller
             ->limit(6)
             ->get()
             ->map(fn (Booking $booking): array => $this->bookingData($booking));
-        $today->locale('id');
+        $localizedToday = $today->copy();
+        $localizedToday->locale('vi');
+        $dayName = mb_convert_case($localizedToday->dayName, MB_CASE_TITLE, 'UTF-8');
 
         return Inertia::render('dashboard', [
-            'today_label' => $today->translatedFormat('l, d F Y'),
-            'month_label' => $today->translatedFormat('F Y'),
+            'today_label' => $dayName.', '.$today->format('d/m/Y'),
+            'month_label' => 'Tháng '.$today->format('n/Y'),
             'statistics' => [
                 'pending_bookings' => Booking::query()->where('status', 'pending')->count(),
                 'upcoming_departures' => Booking::query()

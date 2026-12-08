@@ -11,22 +11,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency } from '@/pages/admin/bookings/booking-form';
-import { formatDate } from '@/pages/admin/bookings/index';
+import { formatCurrency, formatDate, formatPhone } from '@/lib/format';
 import { InvoiceStatusBadge } from '@/pages/admin/invoices/index';
 import type { InvoiceData } from '@/pages/admin/invoices/types';
 import { index, show } from '@/routes/admin/invoices';
 
 const paymentMethodLabels: Record<string, string> = {
-    cash: 'Tunai',
-    bank_transfer: 'Transfer bank',
-    ewallet: 'E-wallet',
-    payment_gateway: 'Payment gateway',
+    cash: 'Tiền mặt',
+    bank_transfer: 'Chuyển khoản',
+    ewallet: 'Ví điện tử',
+    payment_gateway: 'Cổng thanh toán',
 };
 const paymentStatusLabels: Record<string, string> = {
-    pending: 'Pending',
-    paid: 'Berhasil',
-    failed: 'Gagal',
+    pending: 'Đang chờ',
+    paid: 'Thành công',
+    failed: 'Thất bại',
 };
 type PaymentFormData = {
     payment_reference: string;
@@ -39,7 +38,11 @@ type PaymentFormData = {
 export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
     const { auth } = usePage().props;
     function removePayment(paymentId: number) {
-        if (window.confirm('Hapus catatan pembayaran ini?'))
+        if (
+            window.confirm(
+                'Bạn có chắc muốn xóa khoản thanh toán này? Thao tác này không thể hoàn tác.',
+            )
+        )
             router.delete(destroyPayment.url([invoice.id, paymentId]), {
                 preserveScroll: true,
             });
@@ -60,7 +63,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                             <Button variant="outline" asChild>
                                 <a href={download.url(invoice.id)}>
                                     <Download />
-                                    Unduh PDF
+                                    Tải PDF
                                 </a>
                             </Button>
                         )}
@@ -70,13 +73,13 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                 <div className="grid gap-5 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Customer</CardTitle>
+                            <CardTitle>Khách hàng</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-2 text-sm">
                             <p className="text-lg font-semibold">
                                 {invoice.booking.customer.name}
                             </p>
-                            <p>{invoice.booking.customer.phone}</p>
+                            <p>{formatPhone(invoice.booking.customer.phone)}</p>
                             {invoice.booking.customer.email && (
                                 <p>{invoice.booking.customer.email}</p>
                             )}
@@ -90,7 +93,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                     </Card>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Perjalanan</CardTitle>
+                            <CardTitle>Chuyến đi</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-2 text-sm">
                             <p className="text-lg font-semibold">
@@ -100,11 +103,11 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                 {invoice.booking.package.destination}
                             </p>
                             <p>
-                                Keberangkatan:{' '}
+                                Ngày khởi hành:{' '}
                                 {formatDate(invoice.booking.departure_date)}
                             </p>
                             <p>
-                                {invoice.booking.participant_count} peserta x{' '}
+                                {invoice.booking.participant_count} khách ×{' '}
                                 {formatCurrency(
                                     Number(invoice.booking.package.price),
                                 )}
@@ -115,30 +118,27 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Ringkasan tagihan</CardTitle>
+                        <CardTitle>Tổng hợp thanh toán</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-3">
                         <div className="grid gap-3 sm:grid-cols-3">
                             <Summary
-                                label="Total invoice"
+                                label="Tổng tiền hóa đơn"
                                 value={invoice.amount}
                             />
                             <Summary
-                                label="Sudah dibayar"
+                                label="Đã thanh toán"
                                 value={invoice.paid_amount}
                             />
                             <Summary
-                                label="Sisa tagihan"
+                                label="Còn phải thu"
                                 value={invoice.remaining_amount}
                                 emphasized
                             />
                         </div>
                         <p className="text-muted-foreground text-xs">
-                            Terbit {formatDate(invoice.issued_date)} - jatuh
-                            tempo{' '}
-                            {invoice.due_date
-                                ? formatDate(invoice.due_date)
-                                : '-'}
+                            Ngày lập {formatDate(invoice.issued_date)} · Hạn
+                            thanh toán {formatDate(invoice.due_date)}
                         </p>
                     </CardContent>
                 </Card>
@@ -147,10 +147,11 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                     Number(invoice.remaining_amount) > 0 && (
                         <Card>
                             <CardHeader>
-                                <CardTitle>Catat pembayaran</CardTitle>
+                                <CardTitle>Ghi nhận thanh toán</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <Form<PaymentFormData>
+                                    key={invoice.remaining_amount}
                                     {...storePayment.form(invoice.id)}
                                     options={{ preserveScroll: true }}
                                     resetOnSuccess
@@ -161,20 +162,22 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                             <div className="grid gap-4 md:grid-cols-2">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="amount">
-                                                        Jumlah
+                                                        Số tiền
                                                     </Label>
                                                     <Input
                                                         id="amount"
                                                         name="amount"
                                                         type="number"
-                                                        min="0.01"
+                                                        min="1"
                                                         max={
                                                             invoice.remaining_amount
                                                         }
-                                                        step="0.01"
-                                                        defaultValue={
-                                                            invoice.remaining_amount
-                                                        }
+                                                        step="1"
+                                                        defaultValue={Math.round(
+                                                            Number(
+                                                                invoice.remaining_amount,
+                                                            ),
+                                                        )}
                                                         required
                                                     />
                                                     <InputError
@@ -183,12 +186,12 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="payment_reference">
-                                                        Referensi
+                                                        Mã giao dịch
                                                     </Label>
                                                     <Input
                                                         id="payment_reference"
                                                         name="payment_reference"
-                                                        placeholder="Contoh: TRX-12345"
+                                                        placeholder="Ví dụ: TRX-12345"
                                                     />
                                                     <InputError
                                                         message={
@@ -198,7 +201,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="payment_method">
-                                                        Metode
+                                                        Phương thức
                                                     </Label>
                                                     <select
                                                         id="payment_method"
@@ -207,16 +210,16 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                         className="border-input bg-background h-9 rounded-md border px-3 text-sm"
                                                     >
                                                         <option value="bank_transfer">
-                                                            Transfer bank
+                                                            Chuyển khoản
                                                         </option>
                                                         <option value="cash">
-                                                            Tunai
+                                                            Tiền mặt
                                                         </option>
                                                         <option value="ewallet">
-                                                            E-wallet
+                                                            Ví điện tử
                                                         </option>
                                                         <option value="payment_gateway">
-                                                            Payment gateway
+                                                            Cổng thanh toán
                                                         </option>
                                                     </select>
                                                     <InputError
@@ -227,7 +230,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="status">
-                                                        Status
+                                                        Trạng thái
                                                     </Label>
                                                     <select
                                                         id="status"
@@ -236,13 +239,13 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                         className="border-input bg-background h-9 rounded-md border px-3 text-sm"
                                                     >
                                                         <option value="paid">
-                                                            Berhasil
+                                                            Thành công
                                                         </option>
                                                         <option value="pending">
-                                                            Pending
+                                                            Đang chờ
                                                         </option>
                                                         <option value="failed">
-                                                            Gagal
+                                                            Thất bại
                                                         </option>
                                                     </select>
                                                     <InputError
@@ -252,7 +255,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                             </div>
                                             <div className="grid gap-2">
                                                 <Label htmlFor="notes">
-                                                    Catatan
+                                                    Ghi chú
                                                 </Label>
                                                 <textarea
                                                     id="notes"
@@ -269,8 +272,8 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                 disabled={processing}
                                             >
                                                 {processing
-                                                    ? 'Menyimpan...'
-                                                    : 'Simpan pembayaran'}
+                                                    ? 'Đang lưu…'
+                                                    : 'Lưu thanh toán'}
                                             </Button>
                                         </>
                                     )}
@@ -281,12 +284,12 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Histori pembayaran</CardTitle>
+                        <CardTitle>Lịch sử thanh toán</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {invoice.payments.length === 0 ? (
                             <p className="text-muted-foreground text-sm">
-                                Belum ada pembayaran.
+                                Chưa có khoản thanh toán nào.
                             </p>
                         ) : (
                             <div className="grid gap-3">
@@ -327,7 +330,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                                 onClick={() =>
                                                     removePayment(payment.id)
                                                 }
-                                                aria-label="Hapus pembayaran"
+                                                aria-label="Xóa thanh toán"
                                             >
                                                 <Trash2 />
                                             </Button>
@@ -340,7 +343,7 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                 </Card>
 
                 <Button variant="outline" className="w-fit" asChild>
-                    <Link href={index()}>Kembali</Link>
+                    <Link href={index()}>Quay lại</Link>
                 </Button>
             </div>
         </>
@@ -382,7 +385,7 @@ function Summary({
 
 ShowInvoice.layout = ({ invoice }: { invoice: InvoiceData }) => ({
     breadcrumbs: [
-        { title: 'Invoices', href: index() },
+        { title: 'Hóa đơn', href: index() },
         { title: invoice.invoice_number, href: show(invoice.id) },
     ],
 });

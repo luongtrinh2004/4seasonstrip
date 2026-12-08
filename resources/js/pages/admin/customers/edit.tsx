@@ -8,11 +8,11 @@ import { edit, index } from '@/routes/admin/customers';
 export default function EditCustomer({ customer }: { customer: CustomerData }) {
     return (
         <>
-            <Head title={`Edit ${customer.name}`} />
+            <Head title={`Sửa ${customer.name}`} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Edit customer"
-                    description="Perbarui identitas atau kontak pelanggan."
+                    title="Sửa khách hàng"
+                    description="Cập nhật thông tin hoặc liên hệ của khách hàng."
                 />
                 <CustomerForm customer={customer} />
             </div>
@@ -22,7 +22,7 @@ export default function EditCustomer({ customer }: { customer: CustomerData }) {
 
 EditCustomer.layout = ({ customer }: { customer: CustomerData }) => ({
     breadcrumbs: [
-        { title: 'Customers', href: index() },
+        { title: 'Khách hàng', href: index() },
         { title: customer.name, href: edit(customer.id) },
     ],
 });

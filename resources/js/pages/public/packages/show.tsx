@@ -14,13 +14,8 @@ import PublicBookingForm, {
 } from '@/pages/public/packages/booking-form';
 import { home } from '@/routes';
 import { index as packageIndex } from '@/routes/packages';
+import { formatCurrency } from '@/lib/format';
 import type { PublicPackageDetail, PublicSite, SeoMeta } from '@/types';
-
-const rupiahFormatter = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-});
 
 type Props = {
     site: PublicSite;
@@ -35,11 +30,7 @@ export default function PackageShow({
     package: travelPackage,
     booking,
 }: Props) {
-    const consultationUrl = site.whatsapp_url
-        ? `${site.whatsapp_url}${site.whatsapp_url.includes('?') ? '&' : '?'}text=${encodeURIComponent(
-              `Halo, saya tertarik dengan ${travelPackage.title}. Bisa berikan informasi lebih lanjut?`,
-          )}`
-        : null;
+    const consultationUrl = site.zalo_url;
 
     return (
         <>
@@ -50,7 +41,7 @@ export default function PackageShow({
                 {travelPackage.cover_url ? (
                     <img
                         src={travelPackage.cover_url}
-                        alt={`Pemandangan ${travelPackage.destination} untuk ${travelPackage.title}`}
+                        alt={`Phong cảnh ${travelPackage.destination} - ${travelPackage.title}`}
                         fetchPriority="high"
                         className="absolute inset-0 -z-10 size-full object-cover opacity-45"
                     />
@@ -61,7 +52,7 @@ export default function PackageShow({
 
                 <div className="mx-auto grid min-h-[32rem] max-w-7xl content-between gap-16 px-5 py-10 sm:px-8 sm:py-14 lg:min-h-[38rem] lg:px-10">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label="Đường dẫn"
                         className="flex flex-wrap items-center gap-2 text-sm text-slate-200"
                     >
                         <Link
@@ -69,7 +60,7 @@ export default function PackageShow({
                             prefetch
                             className="rounded transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
                         >
-                            Home
+                            Trang chủ
                         </Link>
                         <span aria-hidden="true">/</span>
                         <Link
@@ -77,7 +68,7 @@ export default function PackageShow({
                             prefetch
                             className="rounded transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
                         >
-                            Paket Wisata
+                            Tour du lịch
                         </Link>
                         <span aria-hidden="true">/</span>
                         <span aria-current="page" className="text-white">
@@ -98,10 +89,10 @@ export default function PackageShow({
                         </h1>
                         <div className="flex flex-wrap gap-3">
                             <DetailBadge icon={CalendarDays}>
-                                {travelPackage.duration_days} hari perjalanan
+                                {travelPackage.duration_days} ngày
                             </DetailBadge>
                             <DetailBadge icon={Compass}>
-                                Perjalanan terkurasi
+                                Hành trình chọn lọc
                             </DetailBadge>
                         </div>
                     </div>
@@ -114,10 +105,10 @@ export default function PackageShow({
                         <article className="grid gap-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
                             <div className="grid gap-2">
                                 <p className="text-sm font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                                    Tentang Paket
+                                    Giới thiệu tour
                                 </p>
                                 <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                                    Detail perjalanan
+                                    Chi tiết hành trình
                                 </h2>
                             </div>
                             <p className="text-base leading-8 whitespace-pre-line text-slate-600">
@@ -146,13 +137,13 @@ export default function PackageShow({
                                     </span>
                                     <div className="grid gap-1">
                                         <p className="text-sm font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                                            Galeri
+                                            Album ảnh
                                         </p>
                                         <h2
                                             id="gallery-heading"
                                             className="text-2xl font-semibold tracking-tight text-slate-950"
                                         >
-                                            Sekilas destinasi
+                                            Hình ảnh điểm đến
                                         </h2>
                                     </div>
                                 </div>
@@ -165,12 +156,12 @@ export default function PackageShow({
                                                 href={image.url}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                aria-label={`Buka foto ${index + 1} ${travelPackage.title} dalam ukuran penuh`}
+                                                aria-label={`Xem ảnh ${index + 1} của tour ${travelPackage.title} ở kích thước đầy đủ`}
                                                 className="group aspect-[4/3] overflow-hidden rounded-3xl bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600"
                                             >
                                                 <img
                                                     src={image.thumb_url}
-                                                    alt={`Galeri ${travelPackage.title} di ${travelPackage.destination}, foto ${index + 1}`}
+                                                    alt={`Album ảnh ${travelPackage.title} tại ${travelPackage.destination}, ảnh ${index + 1}`}
                                                     loading="lazy"
                                                     className="size-full object-cover transition duration-500 group-hover:scale-105"
                                                 />
@@ -186,15 +177,13 @@ export default function PackageShow({
                         <div className="grid gap-6 rounded-[2rem] bg-slate-950 p-7 text-white shadow-xl shadow-slate-950/10">
                             <div className="grid gap-1">
                                 <p className="text-sm text-slate-400">
-                                    Harga mulai dari
+                                    Giá chỉ từ
                                 </p>
                                 <p className="text-3xl font-semibold tracking-tight text-emerald-300">
-                                    {rupiahFormatter.format(
-                                        Number(travelPackage.price),
-                                    )}
+                                    {formatCurrency(travelPackage.price)}
                                 </p>
                                 <p className="text-xs text-slate-400">
-                                    per orang
+                                    / khách
                                 </p>
                             </div>
 
@@ -203,10 +192,10 @@ export default function PackageShow({
                                     {travelPackage.destination}
                                 </SummaryItem>
                                 <SummaryItem icon={CalendarDays}>
-                                    {travelPackage.duration_days} hari
+                                    {travelPackage.duration_days} ngày
                                 </SummaryItem>
                                 <SummaryItem icon={ShieldCheck}>
-                                    Konsultasi langsung dengan tim
+                                    Tư vấn trực tiếp cùng chuyên viên
                                 </SummaryItem>
                             </div>
 
@@ -214,7 +203,7 @@ export default function PackageShow({
                                 href="#public-booking"
                                 className="inline-flex items-center justify-center rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
                             >
-                                Ajukan booking
+                                Đặt tour
                             </a>
                             {consultationUrl && (
                                 <a
@@ -227,12 +216,12 @@ export default function PackageShow({
                                         className="size-4"
                                         aria-hidden="true"
                                     />
-                                    Tanyakan paket ini
+                                    Hỏi về tour này
                                 </a>
                             )}
                             <p className="text-center text-xs leading-5 text-slate-400">
-                                Tim {site.company_name} akan membantu
-                                menyesuaikan perjalanan dengan kebutuhan Anda.
+                                Đội ngũ {site.company_name} sẽ hỗ trợ điều chỉnh
+                                hành trình phù hợp với nhu cầu của bạn.
                             </p>
                         </div>
 
@@ -241,7 +230,7 @@ export default function PackageShow({
                             prefetch
                             className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600"
                         >
-                            Lihat paket lainnya
+                            Xem các tour khác
                         </Link>
                     </aside>
                 </div>

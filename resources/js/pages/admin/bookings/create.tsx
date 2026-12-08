@@ -15,11 +15,11 @@ export default function CreateBooking({
 }) {
     return (
         <>
-            <Head title="Buat booking" />
+            <Head title="Tạo booking" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Buat booking"
-                    description="Catat pemesanan baru dan hitung total harga otomatis."
+                    title="Tạo booking"
+                    description="Ghi nhận booking mới, tổng tiền được tính tự động."
                 />
                 <BookingForm customers={customers} packages={packages} />
             </div>
@@ -29,7 +29,7 @@ export default function CreateBooking({
 
 CreateBooking.layout = {
     breadcrumbs: [
-        { title: 'Bookings', href: index() },
-        { title: 'Buat booking', href: create() },
+        { title: 'Booking', href: index() },
+        { title: 'Tạo booking', href: create() },
     ],
 };

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="vi">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>{{ $invoice->invoice_number }}</title>
     <style>
         @page { margin: 34px 42px; }
         * { box-sizing: border-box; }
-        body { color: #172033; font-family: DejaVu Sans, sans-serif; font-size: 11px; line-height: 1.5; margin: 0; }
+        body { color: #172033; font-family: 'DejaVu Sans', sans-serif; font-size: 11px; line-height: 1.5; margin: 0; }
         .header { border-bottom: 2px solid #0f766e; padding-bottom: 18px; width: 100%; }
         .header td { vertical-align: top; }
         .brand { width: 62%; }
@@ -37,11 +37,16 @@
     </style>
 </head>
 <body>
+    @php
+        $companyName = filled($settings['company_name'] ?? null) ? $settings['company_name'] : '4SEASONS TRIPS';
+        $money = fn ($value): string => number_format((float) $value, 0, ',', '.').' ₫';
+        $statusLabels = ['unpaid' => 'Chưa thanh toán', 'paid' => 'Đã thanh toán', 'overdue' => 'Quá hạn'];
+    @endphp
     <table class="header">
         <tr>
             <td class="brand">
-                <img src="{{ public_path('favicon.svg') }}" alt="Logo">
-                <span class="brand-name">{{ $settings['company_name'] ?? config('app.name') }}</span>
+                <img src="{{ public_path('images/logo-mark.png') }}" alt="Logo">
+                <span class="brand-name">{{ $companyName }}</span>
                 <div class="company-details">
                     @if ($settings['company_address'] ?? null){{ $settings['company_address'] }}<br>@endif
                     @if ($settings['company_phone'] ?? null){{ $settings['company_phone'] }}@endif
@@ -50,7 +55,7 @@
                 </div>
             </td>
             <td>
-                <p class="invoice-title">INVOICE</p>
+                <p class="invoice-title">HÓA ĐƠN</p>
                 <div class="invoice-number">{{ $invoice->invoice_number }}</div>
             </td>
         </tr>
@@ -59,7 +64,7 @@
     <table class="meta">
         <tr>
             <td>
-                <div class="label">Ditagihkan kepada</div>
+                <div class="label">Khách hàng</div>
                 <div class="customer-name">{{ $invoice->booking->customer->name }}</div>
                 <div class="muted">
                     {{ $invoice->booking->customer->phone }}<br>
@@ -69,8 +74,8 @@
             </td>
             <td class="meta-right">
                 <table class="dates">
-                    <tr><td class="muted">Tanggal terbit</td><td>{{ $invoice->issued_date->locale('id')->translatedFormat('d F Y') }}</td></tr>
-                    <tr><td class="muted">Jatuh tempo</td><td>{{ $invoice->due_date?->locale('id')->translatedFormat('d F Y') ?? '-' }}</td></tr>
+                    <tr><td class="muted">Ngày lập</td><td>{{ $invoice->issued_date->format('d/m/Y') }}</td></tr>
+                    <tr><td class="muted">Hạn thanh toán</td><td>{{ $invoice->due_date?->format('d/m/Y') ?? '-' }}</td></tr>
                     <tr><td class="muted">Booking</td><td>#{{ $invoice->booking->id }}</td></tr>
                 </table>
             </td>
@@ -79,29 +84,29 @@
 
     <table class="items">
         <thead>
-            <tr><th>Rincian perjalanan</th><th class="number">Harga</th><th class="number">Peserta</th><th class="number">Jumlah</th></tr>
+            <tr><th>Chi tiết tour</th><th class="number">Giá</th><th class="number">Số khách</th><th class="number">Thành tiền</th></tr>
         </thead>
         <tbody>
             <tr>
                 <td>
                     <strong>{{ $invoice->booking->package->title }}</strong><br>
-                    <span class="muted">{{ $invoice->booking->package->destination }} - keberangkatan {{ $invoice->booking->departure_date->locale('id')->translatedFormat('d F Y') }}</span>
+                    <span class="muted">{{ $invoice->booking->package->destination }} - khởi hành {{ $invoice->booking->departure_date->format('d/m/Y') }}</span>
                 </td>
-                <td class="number">Rp {{ number_format((float) $invoice->booking->package->price, 0, ',', '.') }}</td>
+                <td class="number">{{ $money($invoice->booking->package->price) }}</td>
                 <td class="number">{{ $invoice->booking->participant_count }}</td>
-                <td class="number">Rp {{ number_format((float) $invoice->amount, 0, ',', '.') }}</td>
+                <td class="number">{{ $money($invoice->amount) }}</td>
             </tr>
         </tbody>
     </table>
 
     <table class="totals">
-        <tr><td class="muted">Total invoice</td><td>Rp {{ number_format((float) $invoice->amount, 0, ',', '.') }}</td></tr>
-        <tr><td class="muted">Sudah dibayar</td><td>Rp {{ number_format((float) $paidAmount, 0, ',', '.') }}</td></tr>
-        <tr class="grand"><td>Sisa tagihan</td><td>Rp {{ number_format((float) $remainingAmount, 0, ',', '.') }}</td></tr>
+        <tr><td class="muted">Tổng tiền</td><td>{{ $money($invoice->amount) }}</td></tr>
+        <tr><td class="muted">Đã thanh toán</td><td>{{ $money($paidAmount) }}</td></tr>
+        <tr class="grand"><td>Còn phải thu</td><td>{{ $money($remainingAmount) }}</td></tr>
     </table>
 
-    <div class="status">Status: {{ ['unpaid' => 'Belum dibayar', 'paid' => 'Lunas', 'overdue' => 'Jatuh tempo'][$invoice->status] ?? $invoice->status }}</div>
+    <div class="status">Trạng thái: {{ $statusLabels[$invoice->status] ?? $invoice->status }}</div>
 
-    <div class="footer">Terima kasih telah mempercayakan perjalanan Anda kepada {{ $settings['company_name'] ?? config('app.name') }}.</div>
+    <div class="footer">Cảm ơn Quý khách đã tin tưởng lựa chọn {{ $companyName }} cho hành trình của mình.</div>
 </body>
 </html>

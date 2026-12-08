@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency } from '@/pages/admin/bookings/booking-form';
+import { formatCurrency } from '@/lib/format';
 import type { BookingOption } from '@/pages/admin/invoices/types';
 import { create, index } from '@/routes/admin/invoices';
 
@@ -29,21 +29,21 @@ export default function CreateInvoice({
 }) {
     return (
         <>
-            <Head title="Buat invoice" />
+            <Head title="Tạo hóa đơn" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Buat invoice"
-                    description="Nilai invoice diambil otomatis dari total booking."
+                    title="Tạo hóa đơn"
+                    description="Giá trị hóa đơn được lấy tự động từ tổng tiền booking."
                 />
                 <Form<InvoiceFormData> {...store.form()} className="grid gap-6">
                     {({ errors, processing }) => (
                         <>
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>Detail invoice</CardTitle>
+                                    <CardTitle>Thông tin hóa đơn</CardTitle>
                                     <CardDescription>
-                                        Booking yang dibatalkan atau sudah
-                                        memiliki invoice tidak ditampilkan.
+                                        Không hiển thị booking đã hủy hoặc đã có
+                                        hóa đơn.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5">
@@ -61,7 +61,7 @@ export default function CreateInvoice({
                                             required
                                         >
                                             <option value="" disabled>
-                                                Pilih booking
+                                                Chọn booking
                                             </option>
                                             {bookings.map((booking) => (
                                                 <option
@@ -86,7 +86,7 @@ export default function CreateInvoice({
                                     </div>
                                     <div className="grid gap-2 sm:max-w-xs">
                                         <Label htmlFor="due_date">
-                                            Jatuh tempo
+                                            Hạn thanh toán
                                         </Label>
                                         <Input
                                             id="due_date"
@@ -107,10 +107,10 @@ export default function CreateInvoice({
                                         processing || bookings.length === 0
                                     }
                                 >
-                                    {processing ? 'Membuat...' : 'Buat invoice'}
+                                    {processing ? 'Đang tạo…' : 'Tạo hóa đơn'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={index()}>Batal</Link>
+                                    <Link href={index()}>Hủy</Link>
                                 </Button>
                             </div>
                         </>
@@ -123,7 +123,7 @@ export default function CreateInvoice({
 
 CreateInvoice.layout = {
     breadcrumbs: [
-        { title: 'Invoices', href: index() },
-        { title: 'Buat invoice', href: create() },
+        { title: 'Hóa đơn', href: index() },
+        { title: 'Tạo hóa đơn', href: create() },
     ],
 };

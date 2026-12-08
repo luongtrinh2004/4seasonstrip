@@ -29,7 +29,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
 
                 <div className="mx-auto grid max-w-7xl gap-8">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label="Đường dẫn"
                         className="flex items-center gap-2 text-sm text-slate-300"
                     >
                         <Link
@@ -37,26 +37,26 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                             prefetch
                             className="rounded transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
                         >
-                            Home
+                            Trang chủ
                         </Link>
                         <span aria-hidden="true">/</span>
                         <span aria-current="page" className="text-white">
-                            Paket Wisata
+                            Tour du lịch
                         </span>
                     </nav>
 
                     <div className="grid max-w-3xl gap-5">
                         <div className="flex w-fit items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-4 py-2 text-xs font-semibold tracking-[0.16em] text-emerald-200 uppercase">
                             <Sparkles className="size-3.5" aria-hidden="true" />
-                            Pilihan Perjalanan
+                            Hành trình chọn lọc
                         </div>
                         <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                            Temukan Paket Wisata Pilihan Anda
+                            Tìm tour du lịch phù hợp với bạn
                         </h1>
                         <p className="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                            Jelajahi destinasi menarik dengan itinerary yang
-                            dirancang untuk perjalanan nyaman dan berkesan
-                            bersama {site.company_name}.
+                            Khám phá những điểm đến hấp dẫn với lịch trình được
+                            thiết kế chu đáo cho chuyến đi thoải mái và đáng nhớ
+                            cùng {site.company_name}.
                         </p>
                     </div>
                 </div>
@@ -69,15 +69,15 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="grid gap-2">
                                     <p className="text-sm font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                                        Katalog Paket
+                                        Danh sách tour
                                     </p>
                                     <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                                        Rencanakan perjalanan berikutnya
+                                        Lên kế hoạch cho chuyến đi tiếp theo
                                     </h2>
                                 </div>
                                 <p className="text-sm text-slate-500">
-                                    Menampilkan {packages.from}–{packages.to}{' '}
-                                    dari {packages.total} paket
+                                    Hiển thị {packages.from}–{packages.to} trên
+                                    tổng số {packages.total} tour
                                 </p>
                             </div>
 
@@ -92,7 +92,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                                     >
                                         <PackageCard
                                             travelPackage={travelPackage}
-                                            whatsappUrl={site.whatsapp_url}
+                                            zaloUrl={site.zalo_url}
                                         />
                                     </div>
                                 ))}
@@ -101,7 +101,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                             <PublicPagination links={packages.links} />
                         </>
                     ) : (
-                        <EmptyState whatsappUrl={site.whatsapp_url} />
+                        <EmptyState zaloUrl={site.zalo_url} />
                     )}
                 </div>
             </section>
@@ -109,7 +109,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
     );
 }
 
-function EmptyState({ whatsappUrl }: { whatsappUrl: string | null }) {
+function EmptyState({ zaloUrl }: { zaloUrl: string | null }) {
     return (
         <div className="mx-auto grid max-w-xl justify-items-center gap-6 rounded-[2rem] border border-slate-200 bg-white px-6 py-14 text-center shadow-sm sm:px-12 sm:py-16">
             <span className="flex size-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
@@ -117,22 +117,22 @@ function EmptyState({ whatsappUrl }: { whatsappUrl: string | null }) {
             </span>
             <div className="grid gap-3">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-                    Paket wisata sedang dipersiapkan
+                    Các tour đang được chuẩn bị
                 </h2>
                 <p className="leading-7 text-slate-600">
-                    Belum ada paket yang tersedia saat ini. Hubungi kami untuk
-                    mendiskusikan rencana perjalanan yang Anda inginkan.
+                    Hiện chưa có tour nào. Hãy liên hệ với chúng tôi để được tư
+                    vấn hành trình theo mong muốn của bạn.
                 </p>
             </div>
-            {whatsappUrl && (
+            {zaloUrl && (
                 <a
-                    href={whatsappUrl}
+                    href={zaloUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600"
                 >
                     <MessageCircle className="size-4" aria-hidden="true" />
-                    Konsultasi perjalanan
+                    Nhận tư vấn
                 </a>
             )}
         </div>

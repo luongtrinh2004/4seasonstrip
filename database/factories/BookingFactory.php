@@ -15,7 +15,7 @@ class BookingFactory extends Factory
     public function definition(): array
     {
         $participantCount = $this->faker->numberBetween(1, 6);
-        $pricePerPerson = $this->faker->numberBetween(500000, 3000000);
+        $pricePerPerson = $this->faker->numberBetween(20, 150) * 100000;
 
         return [
             'customer_id' => Customer::factory(),

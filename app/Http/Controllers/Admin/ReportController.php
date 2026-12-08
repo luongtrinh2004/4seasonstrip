@@ -71,7 +71,7 @@ class ReportController extends Controller
     public function download(ReportFilterRequest $request): BinaryFileResponse
     {
         $filters = $request->filters();
-        $filename = sprintf('laporan-booking-%s-sampai-%s.xlsx', $filters['start_date'], $filters['end_date']);
+        $filename = sprintf('bao-cao-booking-%s-den-%s.xlsx', $filters['start_date'], $filters['end_date']);
 
         return Excel::download(
             new BookingsExport($filters['start_date'], $filters['end_date']),

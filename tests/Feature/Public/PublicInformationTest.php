@@ -12,21 +12,21 @@ beforeEach(function () {
     config(['app.url' => 'https://travel.example', 'inertia.ssr.enabled' => false]);
 });
 
-test('about displays managed company content and a direct WhatsApp link', function () {
-    foreach (['company_name' => 'Fortrip', 'about_title' => 'Tentang Fortrip', 'about_description' => 'Profil perusahaan.', 'whatsapp_number' => '+62 (812) 3456-7890'] as $key => $value) {
+test('about displays managed company content and a direct Zalo link', function () {
+    foreach (['company_name' => 'Fortrip', 'about_title' => 'Tentang Fortrip', 'about_description' => 'Profil perusahaan.', 'zalo_number' => '+84 (912) 345-678'] as $key => $value) {
         SiteSetting::factory()->create(compact('key', 'value'));
     }
 
     $this->get(route('about'))->assertInertia(fn (Assert $page) => $page
         ->component('public/about')->where('content.title', 'Tentang Fortrip')
         ->where('content.description', 'Profil perusahaan.')
-        ->where('site.whatsapp_url', 'https://wa.me/6281234567890')
+        ->where('site.zalo_url', 'https://zalo.me/0912345678')
         ->where('seo.canonical', 'https://travel.example/about')
-        ->where('seo.title', 'Tentang Kami — Fortrip'));
+        ->where('seo.title', 'Giới thiệu — Fortrip'));
 });
 
 test('contact exposes only public contact data', function () {
-    foreach (['about_title' => 'Perjalanan nyaman bersama kami', 'company_address' => 'Jl. Merdeka 1', 'google_maps_url' => 'https://www.google.com/maps/place/Fortrip', 'company_email' => 'hello@example.com', 'company_phone' => '081234567890', 'whatsapp_number' => '081234567890', 'instagram_url' => 'https://instagram.com/fortrip', 'tiktok_url' => 'https://www.tiktok.com/@fortrip'] as $key => $value) {
+    foreach (['about_title' => 'Perjalanan nyaman bersama kami', 'company_address' => 'Jl. Merdeka 1', 'google_maps_url' => 'https://www.google.com/maps/place/Fortrip', 'company_email' => 'hello@example.com', 'company_phone' => '0912345678', 'zalo_number' => '0912345678', 'instagram_url' => 'https://instagram.com/fortrip', 'tiktok_url' => 'https://www.tiktok.com/@fortrip'] as $key => $value) {
         SiteSetting::factory()->create(compact('key', 'value'));
     }
     SiteSetting::factory()->create(['key' => 'internal_secret', 'value' => 'private']);
@@ -36,7 +36,7 @@ test('contact exposes only public contact data', function () {
         ->where('site.google_maps_url', 'https://www.google.com/maps/place/Fortrip')
         ->where('site.company_email', 'hello@example.com')
         ->where('site.about_title', 'Perjalanan nyaman bersama kami')
-        ->where('site.whatsapp_url', 'https://wa.me/6281234567890')
+        ->where('site.zalo_url', 'https://zalo.me/0912345678')
         ->where('site.social_urls.instagram', 'https://instagram.com/fortrip')
         ->where('site.social_urls.tiktok', 'https://www.tiktok.com/@fortrip')
         ->missing('site.internal_secret')->missing('customers'));
@@ -48,13 +48,13 @@ test('public information pages work before settings are saved', function (string
 })->with(['about', 'contact']);
 
 test('missing or unsafe contact links are omitted', function (mixed $number) {
-    SiteSetting::factory()->create(['key' => 'whatsapp_number', 'value' => $number]);
+    SiteSetting::factory()->create(['key' => 'zalo_number', 'value' => $number]);
     SiteSetting::factory()->create(['key' => 'instagram_url', 'value' => 'javascript:alert(1)']);
     SiteSetting::factory()->create(['key' => 'tiktok_url', 'value' => 'javascript:alert(1)']);
     SiteSetting::factory()->create(['key' => 'google_maps_url', 'value' => 'https://example.com/location']);
 
     $this->get(route('contact'))->assertInertia(fn (Assert $page) => $page
-        ->where('site.whatsapp_url', null)
+        ->where('site.zalo_url', null)
         ->where('site.social_urls.instagram', null)
         ->where('site.social_urls.tiktok', null)
         ->where('site.google_maps_url', null));

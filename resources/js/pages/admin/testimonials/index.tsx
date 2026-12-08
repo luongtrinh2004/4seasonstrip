@@ -28,7 +28,11 @@ export default function TestimonialsIndex({
     const { auth } = usePage().props;
 
     function deleteTestimonial(testimonial: TestimonialData) {
-        if (!window.confirm(`Hapus testimonial dari "${testimonial.name}"?`)) {
+        if (
+            !window.confirm(
+                `Bạn có chắc muốn xóa đánh giá của "${testimonial.name}"? Thao tác này không thể hoàn tác.`,
+            )
+        ) {
             return;
         }
 
@@ -37,19 +41,19 @@ export default function TestimonialsIndex({
 
     return (
         <>
-            <Head title="Testimonials" />
+            <Head title="Đánh giá khách hàng" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Testimonials"
-                        description="Kelola ulasan, rating, foto pelanggan, dan status publikasi."
+                        title="Đánh giá khách hàng"
+                        description="Quản lý đánh giá, số sao, ảnh khách hàng và trạng thái hiển thị."
                     />
                     {auth.permissions.createTestimonials && (
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                Buat testimonial
+                                Thêm mới
                             </Link>
                         </Button>
                     )}
@@ -64,10 +68,11 @@ export default function TestimonialsIndex({
                                 </div>
                                 <div className="grid gap-1">
                                     <h2 className="font-semibold">
-                                        Belum ada testimonial
+                                        Chưa có đánh giá nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Tambahkan ulasan pelanggan pertama.
+                                        Hãy thêm đánh giá đầu tiên của khách
+                                        hàng.
                                     </p>
                                 </div>
                             </div>
@@ -87,7 +92,7 @@ export default function TestimonialsIndex({
                                                         testimonial.avatar_url ||
                                                         testimonial.photo_url
                                                     }
-                                                    alt={`Foto ${testimonial.name}`}
+                                                    alt={`Ảnh ${testimonial.name}`}
                                                     className="size-full object-cover"
                                                 />
                                             ) : (
@@ -100,7 +105,7 @@ export default function TestimonialsIndex({
                                             </h2>
                                             <div
                                                 className="flex gap-0.5"
-                                                aria-label={`${testimonial.rating} dari 5 bintang`}
+                                                aria-label={`${testimonial.rating}/5 sao`}
                                             >
                                                 {[1, 2, 3, 4, 5].map(
                                                     (value) => (
@@ -125,8 +130,8 @@ export default function TestimonialsIndex({
                                             }
                                         >
                                             {testimonial.is_active
-                                                ? 'Aktif'
-                                                : 'Nonaktif'}
+                                                ? 'Đang hiển thị'
+                                                : 'Đã ẩn'}
                                         </Badge>
                                     </div>
 
@@ -159,8 +164,8 @@ export default function TestimonialsIndex({
                                                         <Eye />
                                                     )}
                                                     {testimonial.is_active
-                                                        ? 'Nonaktifkan'
-                                                        : 'Aktifkan'}
+                                                        ? 'Ẩn'
+                                                        : 'Hiển thị'}
                                                 </Button>
                                                 <Button
                                                     size="icon"
@@ -171,7 +176,7 @@ export default function TestimonialsIndex({
                                                         href={edit(
                                                             testimonial.id,
                                                         )}
-                                                        aria-label={`Edit ${testimonial.name}`}
+                                                        aria-label={`Sửa ${testimonial.name}`}
                                                     >
                                                         <Pencil />
                                                     </Link>
@@ -184,7 +189,7 @@ export default function TestimonialsIndex({
                                                 type="button"
                                                 size="icon"
                                                 variant="destructive"
-                                                aria-label={`Hapus ${testimonial.name}`}
+                                                aria-label={`Xóa ${testimonial.name}`}
                                                 onClick={() =>
                                                     deleteTestimonial(
                                                         testimonial,
@@ -206,5 +211,5 @@ export default function TestimonialsIndex({
 }
 
 TestimonialsIndex.layout = {
-    breadcrumbs: [{ title: 'Testimonials', href: index() }],
+    breadcrumbs: [{ title: 'Đánh giá khách hàng', href: index() }],
 };

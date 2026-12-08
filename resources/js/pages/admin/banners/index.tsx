@@ -99,7 +99,11 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
     }
 
     function deleteBanner(banner: BannerData) {
-        if (!window.confirm(`Hapus banner “${banner.title}”?`)) {
+        if (
+            !window.confirm(
+                `Bạn có chắc muốn xóa banner “${banner.title}”? Thao tác này không thể hoàn tác.`,
+            )
+        ) {
             return;
         }
 
@@ -108,19 +112,19 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
 
     return (
         <>
-            <Head title="Banners" />
+            <Head title="Banner" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Banners"
-                        description="Kelola slide hero, status publikasi, dan urutan tampil."
+                        title="Banner"
+                        description="Quản lý slide banner trang chủ, trạng thái hiển thị và thứ tự."
                     />
                     {auth.permissions.createBanners && (
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                Buat banner
+                                Thêm mới
                             </Link>
                         </Button>
                     )}
@@ -135,11 +139,11 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                 </div>
                                 <div className="grid gap-1">
                                     <h2 className="font-semibold">
-                                        Belum ada banner
+                                        Chưa có banner nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Tambahkan banner pertama untuk hero
-                                        landing page.
+                                        Hãy thêm banner đầu tiên cho khu vực đầu
+                                        trang chủ.
                                     </p>
                                 </div>
                             </div>
@@ -150,10 +154,10 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                         <div className="text-muted-foreground flex items-center justify-between text-sm">
                             <p>
                                 {auth.permissions.editBanners
-                                    ? 'Tarik banner atau gunakan tombol panah untuk mengubah urutan.'
-                                    : 'Urutan banner pada landing page.'}
+                                    ? 'Kéo thả banner hoặc dùng nút mũi tên để thay đổi thứ tự.'
+                                    : 'Thứ tự banner trên trang chủ.'}
                             </p>
-                            {isReordering && <p>Menyimpan urutan...</p>}
+                            {isReordering && <p>Đang lưu thứ tự…</p>}
                         </div>
 
                         {orderedBanners.map((banner, bannerIndex) => (
@@ -190,7 +194,7 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                     bannerIndex === 0 ||
                                                     isReordering
                                                 }
-                                                aria-label={`Naikkan ${banner.title}`}
+                                                aria-label={`Chuyển lên: ${banner.title}`}
                                                 onClick={() =>
                                                     moveBanner(banner.id, -1)
                                                 }
@@ -206,7 +210,7 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                         orderedBanners.length -
                                                             1 || isReordering
                                                 }
-                                                aria-label={`Turunkan ${banner.title}`}
+                                                aria-label={`Chuyển xuống: ${banner.title}`}
                                                 onClick={() =>
                                                     moveBanner(banner.id, 1)
                                                 }
@@ -248,8 +252,8 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                 }
                                             >
                                                 {banner.is_active
-                                                    ? 'Aktif'
-                                                    : 'Nonaktif'}
+                                                    ? 'Đang hiển thị'
+                                                    : 'Đã ẩn'}
                                             </Badge>
                                         </div>
                                         {banner.subtitle && (
@@ -260,9 +264,8 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                         {(banner.button_text ||
                                             banner.button_url) && (
                                             <p className="text-muted-foreground truncate text-xs">
-                                                Tombol:{' '}
-                                                {banner.button_text || '—'} →{' '}
-                                                {banner.button_url || '—'}
+                                                Nút: {banner.button_text || '—'}{' '}
+                                                → {banner.button_url || '—'}
                                             </p>
                                         )}
                                     </div>
@@ -284,8 +287,8 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                         <Eye />
                                                     )}
                                                     {banner.is_active
-                                                        ? 'Nonaktifkan'
-                                                        : 'Aktifkan'}
+                                                        ? 'Ẩn'
+                                                        : 'Hiển thị'}
                                                 </Button>
                                                 <Button
                                                     size="icon"
@@ -294,7 +297,7 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                 >
                                                     <Link
                                                         href={edit(banner.id)}
-                                                        aria-label={`Edit ${banner.title}`}
+                                                        aria-label={`Sửa ${banner.title}`}
                                                     >
                                                         <Pencil />
                                                     </Link>
@@ -306,7 +309,7 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
                                                 type="button"
                                                 size="icon"
                                                 variant="destructive"
-                                                aria-label={`Hapus ${banner.title}`}
+                                                aria-label={`Xóa ${banner.title}`}
                                                 onClick={() =>
                                                     deleteBanner(banner)
                                                 }
@@ -326,5 +329,5 @@ export default function BannersIndex({ banners }: { banners: BannerData[] }) {
 }
 
 BannersIndex.layout = {
-    breadcrumbs: [{ title: 'Banners', href: index() }],
+    breadcrumbs: [{ title: 'Banner', href: index() }],
 };

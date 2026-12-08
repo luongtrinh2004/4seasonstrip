@@ -6,11 +6,11 @@ import { create, index } from '@/routes/admin/customers';
 export default function CreateCustomer() {
     return (
         <>
-            <Head title="Buat customer" />
+            <Head title="Thêm khách hàng" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Buat customer"
-                    description="Tambahkan data pelanggan baru untuk proses booking."
+                    title="Thêm khách hàng"
+                    description="Thêm thông tin khách hàng mới để tạo booking."
                 />
                 <CustomerForm />
             </div>
@@ -20,7 +20,7 @@ export default function CreateCustomer() {
 
 CreateCustomer.layout = {
     breadcrumbs: [
-        { title: 'Customers', href: index() },
-        { title: 'Buat customer', href: create() },
+        { title: 'Khách hàng', href: index() },
+        { title: 'Thêm khách hàng', href: create() },
     ],
 };

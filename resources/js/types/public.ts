@@ -6,7 +6,7 @@ export type PublicSite = {
     google_maps_url: string | null;
     company_phone: string | null;
     company_email: string | null;
-    whatsapp_url: string | null;
+    zalo_url: string | null;
     social_urls: {
         facebook: string | null;
         instagram: string | null;

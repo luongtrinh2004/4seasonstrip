@@ -6,12 +6,12 @@ import { create, index } from '@/routes/admin/banners';
 export default function CreateBanner() {
     return (
         <>
-            <Head title="Buat banner" />
+            <Head title="Thêm banner mới" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Buat banner"
-                    description="Tambahkan slide baru untuk hero landing page."
+                    title="Thêm banner mới"
+                    description="Thêm slide mới cho khu vực banner đầu trang chủ."
                 />
                 <BannerForm />
             </div>
@@ -21,7 +21,7 @@ export default function CreateBanner() {
 
 CreateBanner.layout = {
     breadcrumbs: [
-        { title: 'Banners', href: index() },
-        { title: 'Buat banner', href: create() },
+        { title: 'Banner', href: index() },
+        { title: 'Thêm banner mới', href: create() },
     ],
 };

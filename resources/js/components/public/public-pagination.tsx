@@ -17,12 +17,12 @@ export default function PublicPagination({ links }: Props) {
 
     return (
         <nav
-            aria-label="Navigasi halaman paket"
+            aria-label="Phân trang danh sách tour"
             className="flex flex-wrap items-center justify-center gap-2"
         >
             <PaginationArrow
                 link={previous}
-                label="Halaman sebelumnya"
+                label="Trang trước"
                 direction="previous"
             />
 
@@ -55,11 +55,7 @@ export default function PublicPagination({ links }: Props) {
                 )}
             </div>
 
-            <PaginationArrow
-                link={next}
-                label="Halaman berikutnya"
-                direction="next"
-            />
+            <PaginationArrow link={next} label="Trang sau" direction="next" />
         </nav>
     );
 }
@@ -85,7 +81,7 @@ function PaginationArrow({
                     <Icon className="size-4" aria-hidden="true" />
                 )}
                 <span className="hidden sm:inline">
-                    {direction === 'previous' ? 'Sebelumnya' : 'Berikutnya'}
+                    {direction === 'previous' ? 'Trước' : 'Sau'}
                 </span>
                 {direction === 'next' && (
                     <Icon className="size-4" aria-hidden="true" />
@@ -106,7 +102,7 @@ function PaginationArrow({
                 <Icon className="size-4" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
-                {direction === 'previous' ? 'Sebelumnya' : 'Berikutnya'}
+                {direction === 'previous' ? 'Trước' : 'Sau'}
             </span>
             {direction === 'next' && (
                 <Icon className="size-4" aria-hidden="true" />

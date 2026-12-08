@@ -27,7 +27,7 @@ test('staff records a successful payment and the invoice becomes paid', function
         'payment_method' => 'bank_transfer',
         'status' => 'paid',
         'paid_at' => now()->subYear()->toDateTimeString(),
-        'notes' => 'Lunas melalui transfer.',
+        'notes' => 'Đã thanh toán qua chuyển khoản.',
     ])->assertSessionHasNoErrors();
 
     $payment = Payment::query()->sole();
@@ -65,7 +65,7 @@ test('payments over the remaining balance are rejected', function () {
         route('admin.invoices.payments.store', $invoice),
         validPaymentPayload(['amount' => '250000.01']),
     )->assertSessionHasErrors([
-        'amount' => 'The payment amount cannot exceed the remaining invoice balance.',
+        'amount' => 'Số tiền thanh toán không được vượt quá số tiền còn lại của hóa đơn.',
     ]);
 
     $this->assertDatabaseCount('payments', 1);

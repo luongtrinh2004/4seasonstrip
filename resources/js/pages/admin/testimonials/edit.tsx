@@ -12,12 +12,12 @@ export default function EditTestimonial({
 }) {
     return (
         <>
-            <Head title={`Edit ${testimonial.name}`} />
+            <Head title={`Sửa đánh giá: ${testimonial.name}`} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Edit testimonial"
-                    description="Perbarui ulasan, rating, foto, atau status testimonial."
+                    title="Sửa đánh giá"
+                    description="Cập nhật nội dung, số sao, ảnh hoặc trạng thái hiển thị của đánh giá."
                 />
                 <TestimonialForm testimonial={testimonial} />
             </div>
@@ -31,7 +31,7 @@ EditTestimonial.layout = ({
     testimonial: TestimonialData;
 }) => ({
     breadcrumbs: [
-        { title: 'Testimonials', href: index() },
+        { title: 'Đánh giá khách hàng', href: index() },
         { title: testimonial.name, href: edit(testimonial.id) },
     ],
 });

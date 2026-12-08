@@ -1,0 +1,11 @@
+{
+    "name": "4seasons-trips-e2e",
+    "private": true,
+    "description": "E2E (Playwright) cho 4SEASONS TRIPS",
+    "scripts": {
+        "test": "playwright test"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.58.0"
+    }
+}

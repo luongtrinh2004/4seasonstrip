@@ -6,26 +6,17 @@ import {
     MessageCircle,
 } from 'lucide-react';
 import { show as showPackage } from '@/routes/packages';
+import { formatCurrency } from '@/lib/format';
 import type { PublicPackage } from '@/types';
-
-const rupiahFormatter = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-});
 
 export default function PackageCard({
     travelPackage,
-    whatsappUrl,
+    zaloUrl,
 }: {
     travelPackage: PublicPackage;
-    whatsappUrl: string | null;
+    zaloUrl: string | null;
 }) {
-    const consultationUrl = whatsappUrl
-        ? `${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(
-              `Halo, saya tertarik dengan ${travelPackage.title}. Bisa berikan informasi lebih lanjut?`,
-          )}`
-        : null;
+    const consultationUrl = zaloUrl;
 
     return (
         <article className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/8">
@@ -33,7 +24,7 @@ export default function PackageCard({
                 {travelPackage.cover_url ? (
                     <img
                         src={travelPackage.cover_url}
-                        alt={`Pemandangan ${travelPackage.destination} untuk ${travelPackage.title}`}
+                        alt={`Phong cảnh ${travelPackage.destination} - ${travelPackage.title}`}
                         loading="lazy"
                         className="size-full object-cover transition duration-500 group-hover:scale-105"
                     />
@@ -58,7 +49,7 @@ export default function PackageCard({
                             className="size-4 text-emerald-600"
                             aria-hidden="true"
                         />
-                        {travelPackage.duration_days} hari perjalanan
+                        {travelPackage.duration_days} ngày
                     </div>
                     <h3 className="text-xl leading-snug font-semibold tracking-tight text-slate-950">
                         {travelPackage.title}
@@ -72,21 +63,19 @@ export default function PackageCard({
 
                 <div className="flex flex-wrap items-end justify-between gap-4 border-t border-slate-100 pt-5">
                     <div>
-                        <p className="text-xs text-slate-500">Mulai dari</p>
+                        <p className="text-xs text-slate-500">Giá chỉ từ</p>
                         <p className="font-semibold text-emerald-700">
-                            {rupiahFormatter.format(
-                                Number(travelPackage.price),
-                            )}
+                            {formatCurrency(travelPackage.price)}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <Link
                             href={showPackage(travelPackage.slug)}
                             prefetch
-                            aria-label={`Lihat detail ${travelPackage.title}`}
+                            aria-label={`Xem chi tiết tour ${travelPackage.title}`}
                             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                         >
-                            Detail
+                            Chi tiết
                             <ArrowUpRight
                                 className="size-4"
                                 aria-hidden="true"
@@ -97,7 +86,7 @@ export default function PackageCard({
                                 href={consultationUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                aria-label={`Tanyakan ${travelPackage.title} melalui WhatsApp`}
+                                aria-label={`Hỏi về tour ${travelPackage.title} qua Zalo`}
                                 className="flex size-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition hover:bg-emerald-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                             >
                                 <MessageCircle

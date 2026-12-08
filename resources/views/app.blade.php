@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="vi" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,9 +30,8 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" href="/images/favicon.png" type="image/png">
+        <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 
         @fonts
 
@@ -54,7 +53,7 @@
                 @endif
                 <meta data-inertia="twitter:card" name="twitter:card" content="{{ $seo['image'] ? 'summary_large_image' : 'summary' }}">
             @else
-                <title>{{ config('app.name', 'Laravel') }}</title>
+                <title>{{ config('app.name', '4SEASONS TRIPS') }}</title>
             @endif
         </x-inertia::head>
     </head>

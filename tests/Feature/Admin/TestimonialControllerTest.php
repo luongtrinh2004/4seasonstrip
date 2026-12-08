@@ -74,7 +74,7 @@ describe('create and update', function () {
         $testimonial = Testimonial::query()->sole();
         $photo = $testimonial->getFirstMedia('photo');
 
-        expect($testimonial->name)->toBe('Siti Rahma')
+        expect($testimonial->name)->toBe('Nguyễn Thị Lan')
             ->and($testimonial->rating)->toBe(5)
             ->and($testimonial->is_active)->toBeTrue()
             ->and($photo)->not->toBeNull();
@@ -121,7 +121,7 @@ describe('create and update', function () {
         Storage::fake('public');
         $admin = testimonialUser('admin@travel.com');
         $testimonial = Testimonial::factory()->create([
-            'name' => 'Nama Lama',
+            'name' => 'Tên cũ',
             'rating' => 3,
         ]);
         $oldPhoto = $testimonial
@@ -133,7 +133,7 @@ describe('create and update', function () {
             ->put(
                 route('admin.testimonials.update', $testimonial),
                 validTestimonialPayload([
-                    'name' => 'Nama Baru',
+                    'name' => 'Tên mới',
                     'rating' => 4,
                     'is_active' => false,
                     'photo' => UploadedFile::fake()->image('new.webp'),
@@ -146,7 +146,7 @@ describe('create and update', function () {
 
         $testimonial->refresh();
 
-        expect($testimonial->name)->toBe('Nama Baru')
+        expect($testimonial->name)->toBe('Tên mới')
             ->and($testimonial->rating)->toBe(4)
             ->and($testimonial->is_active)->toBeFalse()
             ->and($testimonial->getMedia('photo'))->toHaveCount(1)
@@ -193,8 +193,8 @@ describe('status and deletion', function () {
 function validTestimonialPayload(array $overrides = []): array
 {
     return array_replace([
-        'name' => 'Siti Rahma',
-        'content' => 'Perjalanannya menyenangkan dan pelayanannya sangat baik.',
+        'name' => 'Nguyễn Thị Lan',
+        'content' => 'Chuyến đi rất vui, dịch vụ chu đáo và tận tình.',
         'rating' => 5,
         'is_active' => true,
     ], $overrides);

@@ -1,5 +1,6 @@
 import { MessageCircle, Mail, Phone, MapPin } from 'lucide-react';
 import SeoHead from '@/components/public/seo-head';
+import { formatPhone } from '@/lib/format';
 import type { PublicSite, SeoMeta } from '@/types';
 export default function Contact({
     site,
@@ -22,14 +23,14 @@ export default function Contact({
             <section className="bg-slate-950 px-5 py-20 text-white sm:px-8 sm:py-28">
                 <div className="mx-auto grid max-w-7xl gap-5">
                     <p className="text-sm font-semibold tracking-widest text-emerald-300 uppercase">
-                        Kontak
+                        Liên hệ
                     </p>
                     <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-                        Mari rencanakan perjalanan Anda
+                        Cùng lên kế hoạch cho chuyến đi của bạn
                     </h1>
                     <p className="max-w-2xl text-lg leading-8 text-slate-300">
-                        Hubungi tim {site.company_name} untuk informasi paket
-                        dan konsultasi perjalanan.
+                        Liên hệ đội ngũ {site.company_name} để được tư vấn tour
+                        và hỗ trợ lên lịch trình.
                     </p>
                 </div>
             </section>
@@ -37,7 +38,7 @@ export default function Contact({
                 <div className="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-2">
                     <div className="grid gap-7 rounded-3xl border border-slate-200 bg-white p-7 sm:p-10">
                         <h2 className="text-2xl font-semibold">
-                            Informasi kontak
+                            Thông tin liên hệ
                         </h2>
                         {site.company_address && (
                             <div className="flex items-start gap-4">
@@ -46,7 +47,7 @@ export default function Contact({
                                     aria-hidden="true"
                                 />
                                 <div className="grid gap-2">
-                                    <h3 className="font-semibold">Alamat</h3>
+                                    <h3 className="font-semibold">Địa chỉ</h3>
                                     {site.google_maps_url ? (
                                         <a
                                             href={site.google_maps_url}
@@ -71,12 +72,14 @@ export default function Contact({
                                     aria-hidden="true"
                                 />
                                 <div className="grid gap-2">
-                                    <h3 className="font-semibold">Telepon</h3>
+                                    <h3 className="font-semibold">
+                                        Số điện thoại
+                                    </h3>
                                     <a
                                         href={'tel:' + site.company_phone}
                                         className="text-emerald-700 underline underline-offset-4"
                                     >
-                                        {site.company_phone}
+                                        {formatPhone(site.company_phone)}
                                     </a>
                                 </div>
                             </div>
@@ -100,12 +103,14 @@ export default function Contact({
                         )}
                         {!hasContact && (
                             <p className="text-slate-600">
-                                Informasi kontak sedang diperbarui.
+                                Thông tin liên hệ đang được cập nhật.
                             </p>
                         )}
                         {socialLinks.length > 0 && (
                             <div className="grid gap-4 border-t border-slate-200 pt-6">
-                                <h3 className="font-semibold">Ikuti kami</h3>
+                                <h3 className="font-semibold">
+                                    Theo dõi chúng tôi
+                                </h3>
                                 <div className="flex flex-wrap gap-4">
                                     {socialLinks.map((link) => (
                                         <a
@@ -122,22 +127,22 @@ export default function Contact({
                             </div>
                         )}
                     </div>
-                    {site.whatsapp_url && (
+                    {site.zalo_url && (
                         <aside className="grid gap-5 rounded-3xl bg-emerald-950 p-8 text-white sm:p-10">
                             <MessageCircle
                                 className="size-12 text-emerald-300"
                                 aria-hidden="true"
                             />
                             <h2 className="text-2xl font-semibold">
-                                Konsultasi melalui WhatsApp
+                                Tư vấn qua Zalo
                             </h2>
                             <p className="leading-7 text-emerald-100">
-                                Tanyakan pilihan destinasi, detail paket, atau
-                                kebutuhan perjalanan Anda langsung kepada tim
-                                kami.
+                                Hỏi trực tiếp đội ngũ của chúng tôi về điểm đến,
+                                chi tiết tour hoặc mọi nhu cầu cho chuyến đi của
+                                bạn.
                             </p>
                             <a
-                                href={site.whatsapp_url}
+                                href={site.zalo_url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -146,7 +151,7 @@ export default function Contact({
                                     className="size-5"
                                     aria-hidden="true"
                                 />
-                                Chat WhatsApp
+                                Chat qua Zalo
                             </a>
                         </aside>
                     )}

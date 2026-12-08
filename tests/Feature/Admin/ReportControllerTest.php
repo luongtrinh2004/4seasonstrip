@@ -168,7 +168,7 @@ test('staff downloads a filtered bookings export', function () {
         ->assertOk();
 
     Excel::assertDownloaded(
-        'laporan-booking-2026-08-01-sampai-2026-08-31.xlsx',
+        'bao-cao-booking-2026-08-01-den-2026-08-31.xlsx',
         fn (BookingsExport $export): bool => $export->startDate === '2026-08-01'
             && $export->endDate === '2026-08-31',
     );
@@ -177,11 +177,11 @@ test('staff downloads a filtered bookings export', function () {
 test('the real workbook contains typed values, formatting, and formula injection protection', function () {
     $customer = Customer::factory()->create([
         'name' => '=2+2',
-        'phone' => '+628123456789',
+        'phone' => '+84912345678',
     ]);
     $package = Package::factory()->create([
         'title' => '@SUM(A1:A2)',
-        'destination' => 'Bali',
+        'destination' => 'Đà Nẵng',
     ]);
     $booking = Booking::factory()->for($customer)->for($package)->create([
         'status' => 'confirmed',
@@ -208,15 +208,23 @@ test('the real workbook contains typed values, formatting, and formula injection
         $spreadsheet = IOFactory::load($temporaryFile);
         $sheet = $spreadsheet->getActiveSheet();
 
-        expect($sheet->getTitle())->toBe('Laporan Booking')
-            ->and($sheet->getCell('A1')->getValue())->toBe('No.')
+        expect($sheet->getTitle())->toBe('Báo cáo booking')
+            ->and($sheet->getCell('A1')->getValue())->toBe('STT')
             ->and($sheet->getCell('C2')->getValue())->toBe("'=2+2")
-            ->and($sheet->getCell('D2')->getValue())->toBe("'+628123456789")
+            ->and($sheet->getCell('D2')->getValue())->toBe("'+84912345678")
             ->and($sheet->getCell('E2')->getValue())->toBe("'@SUM(A1:A2)")
             ->and($sheet->getCell('J2')->getValue())->toBe(1000000.0)
             ->and($sheet->getCell('M2')->getValue())->toBe(250000.0)
             ->and($sheet->getCell('N2')->getValue())->toBe(750000.0)
-            ->and($sheet->getStyle('J2')->getNumberFormat()->getFormatCode())->toBe('"Rp" #,##0')
+            ->and($sheet->getStyle('J2')->getNumberFormat()->getFormatCode())->toBe('#,##0 "₫"')
+            ->and($sheet->getStyle('M2')->getNumberFormat()->getFormatCode())->toBe('#,##0 "₫"')
+            ->and($sheet->getStyle('B2')->getNumberFormat()->getFormatCode())->toBe('dd/mm/yyyy')
+            ->and($sheet->getStyle('G2')->getNumberFormat()->getFormatCode())->toBe('dd/mm/yyyy')
+            ->and($sheet->getCell('B1')->getValue())->toBe('Ngày đặt')
+            ->and($sheet->getCell('C1')->getValue())->toBe('Khách hàng')
+            ->and($sheet->getCell('N1')->getValue())->toBe('Còn phải thu')
+            ->and($sheet->getCell('I2')->getValue())->toBe('Đã xác nhận')
+            ->and($sheet->getCell('L2')->getValue())->toBe('Quá hạn')
             ->and($sheet->getStyle('A1')->getFont()->getBold())->toBeTrue()
             ->and($sheet->getAutoFilter()->getRange())->toBe('A1:N2')
             ->and($sheet->getFreezePane())->toBe('A2');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\VietnamesePhone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePublicBookingRequest extends FormRequest
@@ -16,7 +17,7 @@ class StorePublicBookingRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^[1-9][0-9]{7,14}$/'],
+            'phone' => ['required', 'string', 'regex:'.VietnamesePhone::REGEX],
             'email' => ['required', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:1000'],
             'departure_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.today(config('app.timezone'))->toDateString()],
@@ -27,17 +28,8 @@ class StorePublicBookingRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $phone = $this->input('phone');
-
-        if (is_string($phone) && preg_match('/^\+?[0-9 ()-]+$/', $phone)) {
-            $phone = preg_replace('/[ ()-]/', '', $phone);
-            $phone = ltrim($phone, '+');
-
-            if (str_starts_with($phone, '0')) {
-                $phone = '62'.substr($phone, 1);
-            }
-
-            $this->merge(['phone' => $phone]);
+        if ($this->has('phone')) {
+            $this->merge(['phone' => VietnamesePhone::normalize($this->input('phone'))]);
         }
     }
 
@@ -45,19 +37,19 @@ class StorePublicBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required' => ':attribute wajib diisi.',
-            'string' => ':attribute harus berupa teks.',
-            'name.max' => 'Nama maksimal 255 karakter.',
-            'phone.regex' => 'Masukkan nomor telepon yang valid, misalnya 081234567890 atau +6281234567890.',
-            'email.email' => 'Masukkan alamat email yang valid.',
-            'email.max' => 'Email maksimal 255 karakter.',
-            'address.max' => 'Alamat maksimal 1000 karakter.',
-            'departure_date.date_format' => 'Masukkan tanggal keberangkatan yang valid.',
-            'departure_date.after_or_equal' => 'Tanggal keberangkatan tidak boleh sebelum hari ini.',
-            'participant_count.integer' => 'Jumlah peserta harus berupa bilangan bulat.',
-            'participant_count.min' => 'Jumlah peserta minimal 1 orang.',
-            'participant_count.max' => 'Jumlah peserta maksimal 50 orang.',
-            'submission_token.uuid' => 'Form booking tidak valid. Muat ulang halaman lalu coba lagi.',
+            'required' => 'Vui lòng nhập :attribute.',
+            'string' => ':Attribute phải là chuỗi ký tự.',
+            'name.max' => 'Họ và tên tối đa 255 ký tự.',
+            'phone.regex' => 'Số điện thoại không hợp lệ, ví dụ: 0912345678 hoặc +84912345678.',
+            'email.email' => 'Địa chỉ email không hợp lệ.',
+            'email.max' => 'Email tối đa 255 ký tự.',
+            'address.max' => 'Địa chỉ tối đa 1000 ký tự.',
+            'departure_date.date_format' => 'Ngày khởi hành không hợp lệ.',
+            'departure_date.after_or_equal' => 'Ngày khởi hành không được trước ngày hôm nay.',
+            'participant_count.integer' => 'Số khách phải là số nguyên.',
+            'participant_count.min' => 'Số khách tối thiểu là 1 khách.',
+            'participant_count.max' => 'Số khách tối đa là 50 khách.',
+            'submission_token.uuid' => 'Biểu mẫu đặt tour không hợp lệ. Vui lòng tải lại trang và thử lại.',
         ];
     }
 
@@ -65,9 +57,9 @@ class StorePublicBookingRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'Nama', 'phone' => 'Nomor telepon', 'email' => 'Email',
-            'address' => 'Alamat', 'departure_date' => 'Tanggal keberangkatan',
-            'participant_count' => 'Jumlah peserta', 'submission_token' => 'Token pengajuan',
+            'name' => 'họ và tên', 'phone' => 'số điện thoại', 'email' => 'email',
+            'address' => 'địa chỉ', 'departure_date' => 'ngày khởi hành',
+            'participant_count' => 'số khách', 'submission_token' => 'mã biểu mẫu',
         ];
     }
 }

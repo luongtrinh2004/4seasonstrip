@@ -83,7 +83,7 @@ describe('create and update', function () {
         $banner = Banner::query()->sole();
         $media = $banner->getFirstMedia('image');
 
-        expect($banner->title)->toBe('Wisata Bromo')
+        expect($banner->title)->toBe('Khám phá Hạ Long')
             ->and($banner->order)->toBe(1)
             ->and($banner->is_active)->toBeTrue()
             ->and($media)->not->toBeNull();
@@ -210,7 +210,7 @@ describe('status, order, and deletion', function () {
 function validBannerPayload(array $overrides = []): array
 {
     return array_replace([
-        'title' => 'Wisata Bromo',
+        'title' => 'Khám phá Hạ Long',
         'subtitle' => 'Nikmati matahari terbit terbaik di Jawa Timur.',
         'button_text' => 'Lihat paket',
         'button_url' => '/packages',

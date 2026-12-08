@@ -147,6 +147,57 @@ describe('invoice download and deletion', function () {
             ->toContain('&lt;script&gt;alert');
     });
 
+    test('the pdf template renders vietnamese labels, money and dates', function () {
+        $package = Package::factory()->create(['price' => '2500000.00']);
+        $booking = Booking::factory()->for($package)->create([
+            'departure_date' => '2026-12-20',
+            'participant_count' => 2,
+        ]);
+        $invoice = Invoice::factory()->for($booking)->create([
+            'amount' => '5000000.00',
+            'issued_date' => '2026-12-08',
+            'due_date' => '2026-12-15',
+            'status' => 'unpaid',
+        ]);
+        $invoice->load(['booking.customer', 'booking.package']);
+
+        $html = view('pdf.invoice', [
+            'invoice' => $invoice,
+            'settings' => [],
+            'paidAmount' => '1000000.00',
+            'remainingAmount' => '4000000.00',
+        ])->render();
+
+        expect($html)
+            ->toContain('4SEASONS TRIPS')
+            ->toContain('HÓA ĐƠN')
+            ->toContain("'DejaVu Sans'")
+            ->toContain('08/12/2026')
+            ->toContain('15/12/2026')
+            ->toContain('20/12/2026')
+            ->toContain('2.500.000 ₫')
+            ->toContain('5.000.000 ₫')
+            ->toContain('1.000.000 ₫')
+            ->toContain('4.000.000 ₫')
+            ->toContain('Chưa thanh toán')
+            ->not->toContain('Rp ');
+    });
+
+    test('the pdf template uses the company name from site settings', function () {
+        $invoice = Invoice::factory()->create();
+        $invoice->load(['booking.customer', 'booking.package']);
+
+        $html = view('pdf.invoice', [
+            'invoice' => $invoice,
+            'settings' => ['company_name' => 'Công ty Du lịch Mẫu'],
+            'paidAmount' => '0.00',
+            'remainingAmount' => $invoice->amount,
+        ])->render();
+
+        expect($html)->toContain('Công ty Du lịch Mẫu')
+            ->not->toContain('4SEASONS TRIPS');
+    });
+
     test('admin deletes an invoice without payments', function () {
         $admin = invoiceModuleUser('admin@travel.com');
         $invoice = Invoice::factory()->create();

@@ -20,7 +20,7 @@ export default function HeroCarousel({
                   id: 0,
                   title: fallbackTitle,
                   subtitle: fallbackSubtitle,
-                  button_text: 'Lihat paket pilihan',
+                  button_text: 'Xem tour nổi bật',
                   button_url: '#packages',
                   image_url: '',
               },
@@ -44,7 +44,7 @@ export default function HeroCarousel({
         <section
             id="home"
             aria-roledescription="carousel"
-            aria-label="Pilihan perjalanan"
+            aria-label="Hành trình nổi bật"
             className="relative isolate min-h-[680px] scroll-mt-20 overflow-hidden bg-slate-950 sm:min-h-[720px]"
         >
             {activeSlide.image_url ? (
@@ -65,7 +65,7 @@ export default function HeroCarousel({
                 <div className="grid max-w-3xl gap-7 text-white">
                     <div className="flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-[0.18em] uppercase backdrop-blur-sm">
                         <span className="size-2 rounded-full bg-emerald-400" />
-                        Perjalanan pilihan untuk Anda
+                        Hành trình dành riêng cho bạn
                     </div>
                     <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
                         {activeSlide.title}
@@ -86,7 +86,7 @@ export default function HeroCarousel({
                             href="#about"
                             className="rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
-                            Kenali kami
+                            Về chúng tôi
                         </a>
                     </div>
                 </div>
@@ -101,7 +101,7 @@ export default function HeroCarousel({
                                     key={slide.id}
                                     type="button"
                                     onClick={() => setActiveIndex(index)}
-                                    aria-label={`Tampilkan banner ${index + 1}`}
+                                    aria-label={`Xem banner ${index + 1}`}
                                     aria-current={index === activeIndex}
                                     className={`h-1.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                                         index === activeIndex
@@ -113,13 +113,13 @@ export default function HeroCarousel({
                         </div>
                         <div className="flex gap-2">
                             <CarouselButton
-                                label="Banner sebelumnya"
+                                label="Banner trước"
                                 onClick={showPrevious}
                             >
                                 <ArrowLeft aria-hidden="true" />
                             </CarouselButton>
                             <CarouselButton
-                                label="Banner berikutnya"
+                                label="Banner tiếp theo"
                                 onClick={showNext}
                             >
                                 <ArrowRight aria-hidden="true" />

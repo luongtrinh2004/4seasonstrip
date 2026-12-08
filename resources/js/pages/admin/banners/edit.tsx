@@ -6,12 +6,12 @@ import { edit, index } from '@/routes/admin/banners';
 export default function EditBanner({ banner }: { banner: BannerData }) {
     return (
         <>
-            <Head title={`Edit ${banner.title}`} />
+            <Head title={`Sửa banner: ${banner.title}`} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Edit banner"
-                    description="Perbarui konten, status, atau gambar banner."
+                    title="Sửa banner"
+                    description="Cập nhật nội dung, trạng thái hoặc hình ảnh banner."
                 />
                 <BannerForm banner={banner} />
             </div>
@@ -21,7 +21,7 @@ export default function EditBanner({ banner }: { banner: BannerData }) {
 
 EditBanner.layout = ({ banner }: { banner: BannerData }) => ({
     breadcrumbs: [
-        { title: 'Banners', href: index() },
+        { title: 'Banner', href: index() },
         { title: banner.title, href: edit(banner.id) },
     ],
 });

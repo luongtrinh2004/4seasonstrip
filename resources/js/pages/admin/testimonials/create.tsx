@@ -6,12 +6,12 @@ import { create, index } from '@/routes/admin/testimonials';
 export default function CreateTestimonial() {
     return (
         <>
-            <Head title="Buat testimonial" />
+            <Head title="Thêm đánh giá mới" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Buat testimonial"
-                    description="Tambahkan ulasan pelanggan baru untuk website."
+                    title="Thêm đánh giá mới"
+                    description="Thêm đánh giá mới của khách hàng để hiển thị trên website."
                 />
                 <TestimonialForm />
             </div>
@@ -21,7 +21,7 @@ export default function CreateTestimonial() {
 
 CreateTestimonial.layout = {
     breadcrumbs: [
-        { title: 'Testimonials', href: index() },
-        { title: 'Buat testimonial', href: create() },
+        { title: 'Đánh giá khách hàng', href: index() },
+        { title: 'Thêm đánh giá mới', href: create() },
     ],
 };

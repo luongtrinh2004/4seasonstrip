@@ -77,14 +77,15 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Konten banner</CardTitle>
+                            <CardTitle>Nội dung banner</CardTitle>
                             <CardDescription>
-                                Teks dan tombol yang tampil pada slide hero.
+                                Tiêu đề, mô tả và nút hiển thị trên slide
+                                banner.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="title">Judul</Label>
+                                <Label htmlFor="title">Tiêu đề</Label>
                                 <Input
                                     id="title"
                                     name="title"
@@ -95,7 +96,7 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="subtitle">Subjudul</Label>
+                                <Label htmlFor="subtitle">Tiêu đề phụ</Label>
                                 <Textarea
                                     id="subtitle"
                                     name="subtitle"
@@ -107,26 +108,26 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                             <div className="grid gap-5 md:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="button_text">
-                                        Teks tombol
+                                        Chữ trên nút
                                     </Label>
                                     <Input
                                         id="button_text"
                                         name="button_text"
                                         defaultValue={banner?.button_text ?? ''}
-                                        placeholder="Lihat paket"
+                                        placeholder="Xem tour"
                                     />
                                     <InputError message={errors.button_text} />
                                 </div>
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="button_url">
-                                        Tujuan tombol
+                                        Liên kết của nút
                                     </Label>
                                     <Input
                                         id="button_url"
                                         name="button_url"
                                         defaultValue={banner?.button_url ?? ''}
-                                        placeholder="/packages atau https://..."
+                                        placeholder="/packages hoặc https://..."
                                     />
                                     <InputError message={errors.button_url} />
                                 </div>
@@ -135,11 +136,11 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                             <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                                 <div className="grid gap-1">
                                     <Label htmlFor="is_active">
-                                        Status aktif
+                                        Trạng thái hiển thị
                                     </Label>
                                     <p className="text-muted-foreground text-sm">
-                                        Banner aktif dapat ditampilkan pada
-                                        landing page.
+                                        Banner đang hiển thị sẽ xuất hiện trên
+                                        trang chủ.
                                     </p>
                                 </div>
                                 <input
@@ -156,7 +157,7 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                                         setIsActive((active) => !active)
                                     }
                                 >
-                                    {isActive ? 'Aktif' : 'Nonaktif'}
+                                    {isActive ? 'Đang hiển thị' : 'Đã ẩn'}
                                 </Button>
                             </div>
                         </CardContent>
@@ -164,23 +165,22 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Gambar banner</CardTitle>
+                            <CardTitle>Hình ảnh banner</CardTitle>
                             <CardDescription>
-                                Gunakan gambar lanskap JPEG, PNG, atau WebP
-                                maksimal 5 MB.
+                                Dùng ảnh ngang định dạng JPEG, PNG hoặc WebP,
+                                tối đa 5 MB.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
                             <div className="grid gap-2">
                                 <Label htmlFor="image">
-                                    {banner ? 'Ganti gambar' : 'Pilih gambar'}
+                                    {banner ? 'Thay ảnh' : 'Chọn ảnh'}
                                 </Label>
                                 <div className="relative flex min-h-32 items-center justify-center rounded-lg border border-dashed p-6">
                                     <div className="grid justify-items-center gap-2 text-center">
                                         <Upload className="text-muted-foreground size-6" />
                                         <p className="text-muted-foreground text-sm">
-                                            Klik untuk memilih gambar dari
-                                            perangkat.
+                                            Nhấn để chọn ảnh từ thiết bị.
                                         </p>
                                     </div>
                                     <input
@@ -206,7 +206,7 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                                             max="100"
                                         />
                                         <p className="text-muted-foreground text-xs">
-                                            Mengunggah {progress.percentage}%
+                                            Đang tải lên… {progress.percentage}%
                                         </p>
                                     </div>
                                 )}
@@ -216,7 +216,7 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                                 {previewUrl ? (
                                     <img
                                         src={previewUrl}
-                                        alt="Preview banner"
+                                        alt="Xem trước banner"
                                         className="size-full object-cover"
                                     />
                                 ) : (
@@ -229,13 +229,13 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                     <div className="flex items-center gap-3">
                         <Button disabled={processing}>
                             {processing
-                                ? 'Menyimpan...'
+                                ? 'Đang lưu…'
                                 : banner
-                                  ? 'Simpan perubahan'
-                                  : 'Buat banner'}
+                                  ? 'Lưu thay đổi'
+                                  : 'Tạo banner'}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={index()}>Batal</Link>
+                            <Link href={index()}>Hủy</Link>
                         </Button>
                     </div>
                 </>

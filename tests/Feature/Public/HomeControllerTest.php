@@ -14,8 +14,8 @@ test('guests can view the dynamic home page with active content', function () {
         'value' => 'ForTrip Indonesia',
     ]);
     SiteSetting::factory()->create([
-        'key' => 'whatsapp_number',
-        'value' => '0812-3456-7890',
+        'key' => 'zalo_number',
+        'value' => '0912-345-678',
     ]);
     SiteSetting::factory()->create([
         'key' => 'about_title',
@@ -76,7 +76,7 @@ test('guests can view the dynamic home page with active content', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/home')
             ->where('site.company_name', 'ForTrip Indonesia')
-            ->where('site.whatsapp_url', 'https://wa.me/6281234567890')
+            ->where('site.zalo_url', 'https://zalo.me/0912345678')
             ->where('content.about_title', 'Perjalanan Tanpa Repot')
             ->has('banners', 2)
             ->where('banners.0.id', $firstBanner->id)
@@ -125,8 +125,8 @@ test('home page uses safe defaults when optional content is empty', function () 
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/home')
             ->where('site.company_name', SiteSetting::DEFAULTS['company_name'])
-            ->where('site.whatsapp_url', null)
-            ->where('content.hero_title', 'Jelajahi lebih jauh, pulang dengan cerita.')
+            ->where('site.zalo_url', null)
+            ->where('content.hero_title', 'Đi xa hơn, trở về với những câu chuyện đáng nhớ.')
             ->where('seo.title', SiteSetting::DEFAULTS['seo_default_title'])
             ->has('banners', 0)
             ->has('featured_packages', 0)

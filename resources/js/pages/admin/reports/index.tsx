@@ -13,8 +13,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency } from '@/pages/admin/bookings/booking-form';
-import { formatDate, StatusBadge } from '@/pages/admin/bookings/index';
+import {
+    formatCurrency,
+    formatDate,
+    formatNumber,
+    formatPhone,
+} from '@/lib/format';
+import { StatusBadge } from '@/pages/admin/bookings/index';
 import { InvoiceStatusBadge } from '@/pages/admin/invoices/index';
 import {
     ReportCharts,
@@ -69,10 +74,10 @@ type PaginatedBookings = {
 };
 
 const statusLabels = {
-    pending: 'Pending',
-    confirmed: 'Dikonfirmasi',
-    completed: 'Selesai',
-    cancelled: 'Dibatalkan',
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    completed: 'Hoàn thành',
+    cancelled: 'Đã hủy',
 };
 
 const statusColors = {
@@ -97,17 +102,17 @@ export default function ReportsIndex({
 
     return (
         <>
-            <Head title="Laporan" />
+            <Head title="Báo cáo" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                     <Heading
-                        title="Laporan booking"
-                        description="Pantau booking, nilai transaksi, dan revenue berdasarkan periode pencatatan booking."
+                        title="Báo cáo booking"
+                        description="Theo dõi booking, giá trị giao dịch và doanh thu theo khoảng thời gian tạo booking."
                     />
                     <Button asChild>
                         <a href={exportUrl}>
                             <Download />
-                            Export Excel
+                            Xuất Excel
                         </a>
                     </Button>
                 </div>
@@ -116,7 +121,7 @@ export default function ReportsIndex({
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <CalendarRange className="size-5" />
-                            Filter periode
+                            Lọc theo khoảng thời gian
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -126,9 +131,7 @@ export default function ReportsIndex({
                             className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
                         >
                             <div className="grid gap-2">
-                                <Label htmlFor="start_date">
-                                    Tanggal mulai
-                                </Label>
+                                <Label htmlFor="start_date">Từ ngày</Label>
                                 <Input
                                     id="start_date"
                                     name="start_date"
@@ -138,9 +141,7 @@ export default function ReportsIndex({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="end_date">
-                                    Tanggal selesai
-                                </Label>
+                                <Label htmlFor="end_date">Đến ngày</Label>
                                 <Input
                                     id="end_date"
                                     name="end_date"
@@ -150,9 +151,9 @@ export default function ReportsIndex({
                                 />
                             </div>
                             <div className="flex gap-2">
-                                <Button type="submit">Terapkan</Button>
+                                <Button type="submit">Lọc</Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={index()}>Reset</Link>
+                                    <Link href={index()}>Xóa bộ lọc</Link>
                                 </Button>
                             </div>
                         </form>
@@ -161,30 +162,28 @@ export default function ReportsIndex({
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     <StatisticCard
-                        title="Total booking"
-                        value={statistics.total_bookings.toLocaleString(
-                            'id-ID',
-                        )}
-                        description="Semua status dalam periode"
+                        title="Tổng số booking"
+                        value={formatNumber(statistics.total_bookings)}
+                        description="Tất cả trạng thái trong kỳ"
                         icon={ListChecks}
                     />
                     <StatisticCard
-                        title="Nilai booking"
+                        title="Giá trị booking"
                         value={formatCurrency(statistics.total_booking_value)}
-                        description="Tidak termasuk booking dibatalkan"
+                        description="Không bao gồm booking đã hủy"
                         icon={WalletCards}
                     />
                     <StatisticCard
-                        title="Total revenue"
+                        title="Tổng doanh thu"
                         value={formatCurrency(statistics.total_revenue)}
-                        description="Pembayaran berstatus berhasil"
+                        description="Các khoản thanh toán thành công"
                         icon={Banknote}
                     />
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Booking per status</CardTitle>
+                        <CardTitle>Booking theo trạng thái</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-2">
                         {(
@@ -222,18 +221,20 @@ export default function ReportsIndex({
 
                 <Card>
                     <CardHeader className="flex-row items-center justify-between">
-                        <CardTitle>Detail booking</CardTitle>
-                        <Badge variant="secondary">{bookings.total} data</Badge>
+                        <CardTitle>Chi tiết booking</CardTitle>
+                        <Badge variant="secondary">
+                            {bookings.total} booking
+                        </Badge>
                     </CardHeader>
                     <CardContent>
                         {bookings.data.length === 0 ? (
                             <div className="py-10 text-center">
                                 <p className="font-medium">
-                                    Tidak ada data pada periode ini.
+                                    Không có dữ liệu trong khoảng thời gian này.
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Ubah tanggal mulai atau tanggal selesai
-                                    untuk melihat periode lain.
+                                    Thay đổi ngày bắt đầu hoặc ngày kết thúc để
+                                    xem khoảng thời gian khác.
                                 </p>
                             </div>
                         ) : (
@@ -246,22 +247,22 @@ export default function ReportsIndex({
                                                     Booking
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Customer
+                                                    Khách hàng
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Package
+                                                    Tour
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Keberangkatan
+                                                    Ngày khởi hành
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Status
+                                                    Trạng thái
                                                 </th>
                                                 <th className="px-4 py-3 text-right font-medium">
-                                                    Total
+                                                    Tổng tiền
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Invoice
+                                                    Hóa đơn
                                                 </th>
                                             </tr>
                                         </thead>
@@ -294,10 +295,10 @@ export default function ReportsIndex({
                                                             }
                                                         </p>
                                                         <p className="text-muted-foreground text-xs">
-                                                            {
+                                                            {formatPhone(
                                                                 booking.customer
-                                                                    .phone
-                                                            }
+                                                                    .phone,
+                                                            )}
                                                         </p>
                                                     </td>
                                                     <td className="px-4 py-3">
@@ -372,8 +373,8 @@ export default function ReportsIndex({
 
                                 <div className="flex flex-col justify-between gap-3 pt-4 text-sm sm:flex-row sm:items-center">
                                     <p className="text-muted-foreground">
-                                        Menampilkan {bookings.from}-
-                                        {bookings.to} dari {bookings.total} data
+                                        Hiển thị {bookings.from}–{bookings.to}{' '}
+                                        trên tổng số {bookings.total} booking
                                     </p>
                                     <div className="flex gap-2">
                                         {bookings.prev_page_url ? (
@@ -387,7 +388,7 @@ export default function ReportsIndex({
                                                         bookings.prev_page_url
                                                     }
                                                 >
-                                                    Sebelumnya
+                                                    Trước
                                                 </Link>
                                             </Button>
                                         ) : (
@@ -396,7 +397,7 @@ export default function ReportsIndex({
                                                 size="sm"
                                                 disabled
                                             >
-                                                Sebelumnya
+                                                Trước
                                             </Button>
                                         )}
                                         {bookings.next_page_url ? (
@@ -410,7 +411,7 @@ export default function ReportsIndex({
                                                         bookings.next_page_url
                                                     }
                                                 >
-                                                    Selanjutnya
+                                                    Sau
                                                 </Link>
                                             </Button>
                                         ) : (
@@ -419,7 +420,7 @@ export default function ReportsIndex({
                                                 size="sm"
                                                 disabled
                                             >
-                                                Selanjutnya
+                                                Sau
                                             </Button>
                                         )}
                                     </div>
@@ -465,5 +466,5 @@ function StatisticCard({
 }
 
 ReportsIndex.layout = {
-    breadcrumbs: [{ title: 'Laporan', href: index() }],
+    breadcrumbs: [{ title: 'Báo cáo', href: index() }],
 };

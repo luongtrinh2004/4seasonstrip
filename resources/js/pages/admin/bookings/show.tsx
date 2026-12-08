@@ -12,11 +12,9 @@ import { updateStatus } from '@/actions/App/Http/Controllers/Admin/BookingContro
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    formatCurrency,
-    type BookingData,
-} from '@/pages/admin/bookings/booking-form';
-import { formatDate, StatusBadge } from '@/pages/admin/bookings/index';
+import { formatCurrency, formatDate, formatPhone } from '@/lib/format';
+import { type BookingData } from '@/pages/admin/bookings/booking-form';
+import { StatusBadge } from '@/pages/admin/bookings/index';
 import { edit, index, show } from '@/routes/admin/bookings';
 import {
     create as createInvoice,
@@ -24,9 +22,9 @@ import {
 } from '@/routes/admin/invoices';
 
 const transitionLabels: Record<string, string> = {
-    confirmed: 'Konfirmasi booking',
-    cancelled: 'Batalkan booking',
-    completed: 'Tandai selesai',
+    confirmed: 'Xác nhận booking',
+    cancelled: 'Hủy booking',
+    completed: 'Đánh dấu hoàn thành',
 };
 
 export default function ShowBooking({ booking }: { booking: BookingData }) {
@@ -35,7 +33,9 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
     function changeStatus(status: string) {
         if (
             status === 'cancelled' &&
-            !window.confirm('Batalkan booking ini?')
+            !window.confirm(
+                'Bạn có chắc muốn hủy booking này? Thao tác này không thể hoàn tác.',
+            )
         ) {
             return;
         }
@@ -61,7 +61,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                 <div className="grid gap-5 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Customer</CardTitle>
+                            <CardTitle>Khách hàng</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-3 text-sm">
                             <p className="text-lg font-semibold">
@@ -69,7 +69,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                             </p>
                             <p className="flex items-center gap-2">
                                 <Phone className="text-muted-foreground size-4" />
-                                {booking.customer.phone}
+                                {formatPhone(booking.customer.phone)}
                             </p>
                             {booking.customer.email && (
                                 <p>{booking.customer.email}</p>
@@ -84,7 +84,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                     </Card>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Perjalanan</CardTitle>
+                            <CardTitle>Chuyến đi</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-3 text-sm">
                             <p className="text-lg font-semibold">
@@ -99,7 +99,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                             </p>
                             <p className="flex items-center gap-2">
                                 <Users className="text-muted-foreground size-4" />
-                                {booking.participant_count} peserta
+                                {booking.participant_count} khách
                             </p>
                         </CardContent>
                     </Card>
@@ -107,12 +107,12 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Ringkasan harga</CardTitle>
+                        <CardTitle>Tổng hợp chi phí</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-2">
                         <div className="flex justify-between gap-4 text-sm">
                             <span className="text-muted-foreground">
-                                Harga per peserta
+                                Giá mỗi khách
                             </span>
                             <span>
                                 {formatCurrency(Number(booking.package.price))}
@@ -120,12 +120,12 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                         </div>
                         <div className="flex justify-between gap-4 text-sm">
                             <span className="text-muted-foreground">
-                                Jumlah peserta
+                                Số khách
                             </span>
                             <span>{booking.participant_count}</span>
                         </div>
                         <div className="flex justify-between gap-4 border-t pt-3 text-lg font-semibold">
-                            <span>Total</span>
+                            <span>Tổng tiền</span>
                             <span>
                                 {formatCurrency(Number(booking.total_price))}
                             </span>
@@ -152,7 +152,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                                     })}
                                 >
                                     <FilePlus2 />
-                                    Buat invoice
+                                    Tạo hóa đơn
                                 </Link>
                             </Button>
                         )}
@@ -161,7 +161,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                             <Button variant="outline" asChild>
                                 <Link href={edit(booking.id)}>
                                     <Pencil />
-                                    Edit booking
+                                    Sửa booking
                                 </Link>
                             </Button>
                         )}
@@ -180,7 +180,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                             </Button>
                         ))}
                     <Button variant="outline" asChild>
-                        <Link href={index()}>Kembali</Link>
+                        <Link href={index()}>Quay lại</Link>
                     </Button>
                 </div>
             </div>
@@ -190,7 +190,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
 
 ShowBooking.layout = ({ booking }: { booking: BookingData }) => ({
     breadcrumbs: [
-        { title: 'Bookings', href: index() },
+        { title: 'Booking', href: index() },
         { title: `#${booking.id}`, href: show(booking.id) },
     ],
 });

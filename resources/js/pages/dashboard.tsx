@@ -21,8 +21,14 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { formatCurrency } from '@/pages/admin/bookings/booking-form';
-import { formatDate, StatusBadge } from '@/pages/admin/bookings/index';
+import {
+    formatCurrency,
+    formatDate,
+    formatNumber,
+    formatPhone,
+    formatShortDate,
+} from '@/lib/format';
+import { StatusBadge } from '@/pages/admin/bookings/index';
 import { dashboard } from '@/routes';
 import { create as createBanner } from '@/routes/admin/banners';
 import {
@@ -102,15 +108,15 @@ export default function Dashboard({
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                     <Heading
-                        title={`Selamat datang, ${auth.user.name}`}
-                        description={`${todayLabel} · Ringkasan operasional ForTrip`}
+                        title={`Xin chào, ${auth.user.name}`}
+                        description={`${todayLabel} · Tổng quan hoạt động 4SEASONS TRIPS`}
                     />
                     <div className="flex flex-wrap gap-2">
                         {auth.permissions.createBookings && (
                             <Button asChild>
                                 <Link href={createBooking()}>
                                     <Plus />
-                                    Buat booking
+                                    Tạo booking
                                 </Link>
                             </Button>
                         )}
@@ -118,7 +124,7 @@ export default function Dashboard({
                             <Button variant="outline" asChild>
                                 <Link href={createPackage()}>
                                     <MapPinned />
-                                    Tambah package
+                                    Thêm tour
                                 </Link>
                             </Button>
                         )}
@@ -126,7 +132,7 @@ export default function Dashboard({
                             <Button variant="outline" asChild>
                                 <Link href={createBanner()}>
                                     <Images />
-                                    Tambah banner
+                                    Thêm banner
                                 </Link>
                             </Button>
                         )}
@@ -135,64 +141,57 @@ export default function Dashboard({
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatisticCard
-                        title="Booking pending"
-                        value={statistics.pending_bookings.toLocaleString(
-                            'id-ID',
-                        )}
-                        description="Menunggu konfirmasi admin"
+                        title="Booking chờ xác nhận"
+                        value={formatNumber(statistics.pending_bookings)}
+                        description="Đang chờ Admin xác nhận"
                         icon={Clock3}
                         href={bookingsIndex.url()}
                         tone="amber"
                     />
                     <StatisticCard
-                        title="Keberangkatan 30 hari"
-                        value={statistics.upcoming_departures.toLocaleString(
-                            'id-ID',
-                        )}
-                        description="Booking pending dan dikonfirmasi"
+                        title="Khởi hành trong 30 ngày"
+                        value={formatNumber(statistics.upcoming_departures)}
+                        description="Booking chờ xác nhận và đã xác nhận"
                         icon={CalendarClock}
                         href={bookingsIndex.url()}
                         tone="blue"
                     />
                     <StatisticCard
-                        title="Invoice belum lunas"
-                        value={statistics.outstanding_invoices.toLocaleString(
-                            'id-ID',
-                        )}
-                        description={`${statistics.overdue_invoices} sudah jatuh tempo`}
+                        title="Hóa đơn chưa thanh toán đủ"
+                        value={formatNumber(statistics.outstanding_invoices)}
+                        description={`${formatNumber(statistics.overdue_invoices)} hóa đơn quá hạn`}
                         icon={ReceiptText}
                         href={invoicesIndex.url()}
                         tone={statistics.overdue_invoices > 0 ? 'red' : 'blue'}
                     />
                     <StatisticCard
-                        title={`Revenue ${monthLabel}`}
+                        title={`Doanh thu ${monthLabel}`}
                         value={formatCurrency(statistics.monthly_revenue)}
-                        description="Pembayaran berstatus berhasil"
+                        description="Các khoản thanh toán thành công"
                         icon={CircleDollarSign}
                         href={reportsIndex.url()}
                         tone="emerald"
                     />
                 </div>
 
-                <div className="grid gap-6 xl:grid-cols-3">
+                <div className="grid gap-6 xl:grid-cols-[repeat(3,minmax(0,1fr))]">
                     <Card className="xl:col-span-2">
                         <CardHeader className="flex-row items-start justify-between gap-4">
                             <div className="grid gap-1.5">
-                                <CardTitle>Perlu ditindaklanjuti</CardTitle>
+                                <CardTitle>Cần xử lý</CardTitle>
                                 <CardDescription>
-                                    Prioritas booking dan tagihan yang
-                                    membutuhkan perhatian.
+                                    Các booking và hóa đơn cần ưu tiên xử lý.
                                 </CardDescription>
                             </div>
                             <TriangleAlert className="size-5 text-amber-600" />
                         </CardHeader>
-                        <CardContent className="grid gap-6 md:grid-cols-2">
+                        <CardContent className="grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
                             <AttentionSection
-                                title="Booking pending"
+                                title="Booking chờ xác nhận"
                                 count={statistics.pending_bookings}
                             >
                                 {pendingBookings.length === 0 ? (
-                                    <EmptyMessage text="Tidak ada booking yang menunggu konfirmasi." />
+                                    <EmptyMessage text="Không có booking nào đang chờ xác nhận." />
                                 ) : (
                                     pendingBookings.map((booking) => (
                                         <Link
@@ -224,11 +223,11 @@ export default function Dashboard({
                             </AttentionSection>
 
                             <AttentionSection
-                                title="Invoice jatuh tempo"
+                                title="Hóa đơn quá hạn"
                                 count={statistics.overdue_invoices}
                             >
                                 {overdueInvoices.length === 0 ? (
-                                    <EmptyMessage text="Tidak ada invoice yang melewati jatuh tempo." />
+                                    <EmptyMessage text="Không có hóa đơn nào quá hạn thanh toán." />
                                 ) : (
                                     overdueInvoices.map((invoice) => (
                                         <Link
@@ -253,11 +252,9 @@ export default function Dashboard({
                                                     )}
                                                 </p>
                                                 <p className="text-muted-foreground text-xs">
-                                                    {invoice.due_date
-                                                        ? formatShortDate(
-                                                              invoice.due_date,
-                                                          )
-                                                        : '-'}
+                                                    {formatDate(
+                                                        invoice.due_date,
+                                                    )}
                                                 </p>
                                             </div>
                                         </Link>
@@ -270,16 +267,16 @@ export default function Dashboard({
                     <Card>
                         <CardHeader className="flex-row items-start justify-between gap-4">
                             <div className="grid gap-1.5">
-                                <CardTitle>Keberangkatan terdekat</CardTitle>
+                                <CardTitle>Lịch khởi hành sắp tới</CardTitle>
                                 <CardDescription>
-                                    Jadwal aktif dalam 30 hari ke depan.
+                                    Lịch khởi hành trong 30 ngày tới.
                                 </CardDescription>
                             </div>
                             <CalendarCheck2 className="text-primary size-5" />
                         </CardHeader>
                         <CardContent className="grid gap-3">
                             {upcomingDepartures.length === 0 ? (
-                                <EmptyMessage text="Belum ada keberangkatan dalam 30 hari." />
+                                <EmptyMessage text="Chưa có lịch khởi hành nào trong 30 ngày tới." />
                             ) : (
                                 upcomingDepartures.map((booking) => (
                                     <Link
@@ -301,7 +298,7 @@ export default function Dashboard({
                                             <p className="text-muted-foreground truncate text-xs">
                                                 {booking.customer.name} ·{' '}
                                                 {booking.participant_count}{' '}
-                                                peserta
+                                                khách
                                             </p>
                                         </div>
                                         <StatusBadge status={booking.status} />
@@ -315,15 +312,15 @@ export default function Dashboard({
                 <Card>
                     <CardHeader className="flex-row items-start justify-between gap-4">
                         <div className="grid gap-1.5">
-                            <CardTitle>Booking terbaru</CardTitle>
+                            <CardTitle>Booking mới nhất</CardTitle>
                             <CardDescription>
-                                Enam pemesanan terbaru yang masuk ke sistem.
+                                Sáu booking mới nhất trong hệ thống.
                             </CardDescription>
                         </div>
                         {auth.permissions.viewBookings && (
                             <Button size="sm" variant="outline" asChild>
                                 <Link href={bookingsIndex()}>
-                                    Lihat semua
+                                    Xem tất cả
                                     <ArrowRight />
                                 </Link>
                             </Button>
@@ -331,7 +328,7 @@ export default function Dashboard({
                     </CardHeader>
                     <CardContent>
                         {recentBookings.length === 0 ? (
-                            <EmptyMessage text="Belum ada booking yang tercatat." />
+                            <EmptyMessage text="Chưa có booking nào." />
                         ) : (
                             <div className="overflow-x-auto rounded-lg border">
                                 <table className="w-full min-w-[900px] text-sm">
@@ -341,19 +338,19 @@ export default function Dashboard({
                                                 Booking
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Customer
+                                                Khách hàng
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Package
+                                                Tour
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Keberangkatan
+                                                Ngày khởi hành
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Status
+                                                Trạng thái
                                             </th>
                                             <th className="px-4 py-3 text-right font-medium">
-                                                Total
+                                                Tổng tiền
                                             </th>
                                         </tr>
                                     </thead>
@@ -378,7 +375,10 @@ export default function Dashboard({
                                                         {booking.customer.name}
                                                     </p>
                                                     <p className="text-muted-foreground text-xs">
-                                                        {booking.customer.phone}
+                                                        {formatPhone(
+                                                            booking.customer
+                                                                .phone,
+                                                        )}
                                                     </p>
                                                 </td>
                                                 <td className="px-4 py-3">
@@ -478,14 +478,16 @@ function AttentionSection({
     children: React.ReactNode;
 }) {
     return (
-        <section className="grid content-start gap-3">
+        <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
             <div className="flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold">{title}</h3>
                 <Badge variant={count > 0 ? 'secondary' : 'outline'}>
                     {count}
                 </Badge>
             </div>
-            <div className="grid gap-2">{children}</div>
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+                {children}
+            </div>
         </section>
     );
 }
@@ -496,14 +498,6 @@ function EmptyMessage({ text }: { text: string }) {
             {text}
         </div>
     );
-}
-
-function formatShortDate(value: string): string {
-    return new Intl.DateTimeFormat('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        timeZone: 'UTC',
-    }).format(new Date(`${value}T00:00:00Z`));
 }
 
 Dashboard.layout = {

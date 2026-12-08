@@ -15,7 +15,7 @@ class ContactController extends Controller
 
         return Inertia::render('public/contact', [
             'site' => $site,
-            'seo' => $seo->handle('Kontak — '.$site['company_name'], 'Hubungi '.$site['company_name'].' untuk informasi paket wisata dan konsultasi perjalanan.', 'contact'),
+            'seo' => $seo->handle('Liên hệ — '.$site['company_name'], 'Liên hệ '.$site['company_name'].' để được tư vấn tour du lịch và lên kế hoạch cho chuyến đi của bạn.', 'contact'),
         ]);
     }
 }

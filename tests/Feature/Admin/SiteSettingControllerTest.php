@@ -38,8 +38,8 @@ test('admin can view stored site settings and defaults', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/site-settings')
             ->where('settings.company_name', 'ForTrip Indonesia')
-            ->where('settings.company_tagline', null)
-            ->where('settings.about_title', 'Perjalanan yang dirancang dengan sepenuh hati')
+            ->where('settings.company_tagline', 'Hành trình đẳng cấp')
+            ->where('settings.about_title', 'Những hành trình được thiết kế bằng cả trái tim')
             ->where('settings.tiktok_url', null)
             ->where('settings.google_maps_url', null)
             ->has('settings', 24));
@@ -87,6 +87,38 @@ test('admin can update site settings', function () {
     ]);
 });
 
+test('admin can save a Vietnamese Google Maps link', function (string $googleMapsUrl) {
+    $admin = siteSettingsUser('admin@travel.com');
+
+    $this->actingAs($admin)
+        ->put(route('admin.site-settings.update'), validSiteSettings([
+            'google_maps_url' => $googleMapsUrl,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('site_settings', [
+        'key' => 'google_maps_url',
+        'value' => $googleMapsUrl,
+    ]);
+})->with([
+    'www.google.com.vn' => 'https://www.google.com.vn/maps/place/Nguyen+Hue',
+    'maps.google.com.vn' => 'https://maps.google.com.vn/?q=Nguyen+Hue',
+]);
+
+test('zalo number is normalized and must be a Vietnamese phone number', function () {
+    $admin = siteSettingsUser('admin@travel.com');
+
+    $this->actingAs($admin)
+        ->put(route('admin.site-settings.update'), validSiteSettings(['zalo_number' => '+84 909 123 456']))
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('site_settings', ['key' => 'zalo_number', 'value' => '0909123456']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.site-settings.update'), validSiteSettings(['zalo_number' => '12345']))
+        ->assertSessionHasErrors(['zalo_number' => 'Số Zalo không hợp lệ, ví dụ: 0909123456.']);
+});
+
 test('admin receives validation errors for invalid site settings', function () {
     $admin = siteSettingsUser('admin@travel.com');
 
@@ -132,7 +164,7 @@ function validSiteSettings(array $overrides = []): array
         'google_maps_url' => 'https://maps.app.goo.gl/ForTripLocation',
         'company_phone' => '0211234567',
         'company_email' => 'hello@fortrip.test',
-        'whatsapp_number' => '6281234567890',
+        'zalo_number' => '0909123456',
         'facebook_url' => 'https://facebook.com/fortrip',
         'instagram_url' => 'https://instagram.com/fortrip',
         'tiktok_url' => 'https://www.tiktok.com/@fortrip',
@@ -147,7 +179,7 @@ function validSiteSettings(array $overrides = []): array
         'home_testimonials_subtitle' => 'Pengalaman pelanggan bersama ForTrip.',
         'home_cta_title' => 'Mari Mulai Perjalanan',
         'home_cta_description' => 'Konsultasikan rencana perjalanan Anda bersama kami.',
-        'home_cta_button_text' => 'Hubungi via WhatsApp',
+        'home_cta_button_text' => 'Hubungi via Zalo',
         'seo_default_title' => 'ForTrip — Liburan Lebih Mudah',
         'seo_default_description' => 'Paket wisata pilihan untuk perjalanan berkesan bersama ForTrip.',
     ], $overrides);

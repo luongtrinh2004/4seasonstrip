@@ -7,13 +7,13 @@ import {
     Menu,
     MessageCircle,
     Phone,
-    Plane,
     X,
     Youtube,
 } from 'lucide-react';
 import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { about, contact, home } from '@/routes';
 import { index as packageIndex } from '@/routes/packages';
+import { formatPhone } from '@/lib/format';
 import type { PublicSite } from '@/types';
 
 type PublicPageProps = {
@@ -21,11 +21,11 @@ type PublicPageProps = {
 };
 
 const navigation = [
-    { label: 'Home', href: home.url() },
-    { label: 'Paket Wisata', href: packageIndex.url() },
-    { label: 'Tentang Kami', href: about.url() },
-    { label: 'Testimoni', href: `${home.url()}#testimonials` },
-    { label: 'Kontak', href: contact.url() },
+    { label: 'Trang chủ', href: home.url() },
+    { label: 'Tour du lịch', href: packageIndex.url() },
+    { label: 'Giới thiệu', href: about.url() },
+    { label: 'Đánh giá', href: `${home.url()}#testimonials` },
+    { label: 'Liên hệ', href: contact.url() },
 ];
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
@@ -40,9 +40,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         href={home()}
                         className="flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600"
                     >
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-                            <Plane className="size-5" aria-hidden="true" />
-                        </span>
+                        <img
+                            src="/images/logo-mark.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="size-11 object-contain"
+                        />
                         <span className="grid leading-tight">
                             <span className="font-semibold tracking-tight">
                                 {site.company_name}
@@ -56,7 +59,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     </Link>
 
                     <nav
-                        aria-label="Navigasi utama"
+                        aria-label="Điều hướng chính"
                         className="hidden items-center gap-7 lg:flex"
                     >
                         {navigation.map((item) => (
@@ -72,18 +75,18 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     </nav>
 
                     <div className="flex items-center gap-3">
-                        {site.whatsapp_url && (
+                        {site.zalo_url && (
                             <a
-                                href={site.whatsapp_url}
+                                href={site.zalo_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="hidden items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:inline-flex"
+                                className="hidden items-center gap-2 rounded-full bg-[#0068FF] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0057D9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0068FF] sm:inline-flex"
                             >
                                 <MessageCircle
                                     className="size-4"
                                     aria-hidden="true"
                                 />
-                                Chat WhatsApp
+                                Chat qua Zalo
                             </a>
                         )}
                         <button
@@ -93,8 +96,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                             aria-controls="mobile-navigation"
                             aria-label={
                                 menuOpen
-                                    ? 'Tutup menu navigasi'
-                                    : 'Buka menu navigasi'
+                                    ? 'Đóng menu điều hướng'
+                                    : 'Mở menu điều hướng'
                             }
                             className="flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:hidden"
                         >
@@ -110,7 +113,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 {menuOpen && (
                     <nav
                         id="mobile-navigation"
-                        aria-label="Navigasi mobile"
+                        aria-label="Điều hướng trên di động"
                         className="border-t border-slate-100 bg-white px-5 py-5 lg:hidden"
                     >
                         <div className="mx-auto grid max-w-7xl gap-1">
@@ -139,8 +142,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr] lg:px-10">
                     <div className="grid content-start gap-5">
                         <div className="flex items-center gap-3 text-white">
-                            <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-500">
-                                <Plane className="size-5" aria-hidden="true" />
+                            <span className="flex size-11 items-center justify-center rounded-xl bg-white p-1">
+                                <img
+                                    src="/images/logo-mark.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="size-full object-contain"
+                                />
                             </span>
                             <span className="text-lg font-semibold">
                                 {site.company_name}
@@ -189,7 +197,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     </div>
 
                     <div className="grid content-start gap-4">
-                        <h2 className="font-semibold text-white">Navigasi</h2>
+                        <h2 className="font-semibold text-white">Danh mục</h2>
                         <div className="grid gap-3 text-sm">
                             {navigation.map((item) => (
                                 <Link
@@ -206,7 +214,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
                     <div className="grid content-start gap-4">
                         <h2 className="font-semibold text-white">
-                            Hubungi Kami
+                            Liên hệ với chúng tôi
                         </h2>
                         <div className="grid gap-4 text-sm">
                             {site.company_address && (
@@ -231,7 +239,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                         href={`tel:${site.company_phone}`}
                                         className="hover:text-white"
                                     >
-                                        {site.company_phone}
+                                        {formatPhone(site.company_phone)}
                                     </a>
                                 </ContactItem>
                             )}
@@ -250,19 +258,19 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 </div>
                 <div className="border-t border-white/10">
                     <div className="mx-auto max-w-7xl px-5 py-6 text-sm text-slate-500 sm:px-8 lg:px-10">
-                        © {new Date().getFullYear()} {site.company_name}.
-                        Seluruh hak cipta dilindungi.
+                        © {new Date().getFullYear()} {site.company_name}. Bảo
+                        lưu mọi quyền.
                     </div>
                 </div>
             </footer>
 
-            {site.whatsapp_url && (
+            {site.zalo_url && (
                 <a
-                    href={site.whatsapp_url}
+                    href={site.zalo_url}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Hubungi kami melalui WhatsApp"
-                    className="fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-950/20 transition hover:-translate-y-1 hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 sm:hidden"
+                    aria-label="Liên hệ với chúng tôi qua Zalo"
+                    className="fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full bg-[#0068FF] text-white shadow-xl shadow-blue-950/20 transition hover:-translate-y-1 hover:bg-[#0057D9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0068FF] sm:hidden"
                 >
                     <MessageCircle className="size-6" aria-hidden="true" />
                 </a>

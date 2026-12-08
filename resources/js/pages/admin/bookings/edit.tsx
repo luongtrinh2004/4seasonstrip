@@ -18,11 +18,11 @@ export default function EditBooking({
 }) {
     return (
         <>
-            <Head title={`Edit booking #${booking.id}`} />
+            <Head title={`Sửa booking #${booking.id}`} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title={`Edit booking #${booking.id}`}
-                    description="Booking hanya dapat diubah selama masih pending."
+                    title={`Sửa booking #${booking.id}`}
+                    description="Chỉ có thể sửa booking khi đang ở trạng thái chờ xác nhận."
                 />
                 <BookingForm
                     booking={booking}
@@ -36,7 +36,7 @@ export default function EditBooking({
 
 EditBooking.layout = ({ booking }: { booking: BookingData }) => ({
     breadcrumbs: [
-        { title: 'Bookings', href: index() },
+        { title: 'Booking', href: index() },
         { title: `#${booking.id}`, href: edit(booking.id) },
     ],
 });

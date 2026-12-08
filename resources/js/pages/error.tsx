@@ -2,25 +2,25 @@ import { Head, Link } from '@inertiajs/react';
 import { home } from '@/routes';
 const messages: Record<number, { title: string; description: string }> = {
     403: {
-        title: 'Akses tidak diizinkan',
-        description: 'Anda tidak memiliki izin untuk membuka halaman ini.',
+        title: 'Không có quyền truy cập',
+        description: 'Bạn không có quyền truy cập trang này.',
     },
     404: {
-        title: 'Halaman tidak ditemukan',
-        description: 'Halaman atau paket yang Anda cari sudah tidak tersedia.',
+        title: 'Không tìm thấy trang',
+        description: 'Trang hoặc tour bạn đang tìm không còn tồn tại.',
     },
     419: {
-        title: 'Sesi telah berakhir',
-        description: 'Muat ulang halaman sebelum mencoba kembali.',
+        title: 'Phiên làm việc đã hết hạn',
+        description: 'Vui lòng tải lại trang rồi thử lại.',
     },
     429: {
-        title: 'Terlalu banyak permintaan',
-        description: 'Tunggu beberapa saat sebelum mencoba kembali.',
+        title: 'Quá nhiều yêu cầu',
+        description: 'Vui lòng đợi một lát rồi thử lại.',
     },
     500: {
-        title: 'Terjadi gangguan',
+        title: 'Đã có lỗi xảy ra',
         description:
-            'Kami belum dapat memproses permintaan Anda. Silakan coba beberapa saat lagi.',
+            'Chúng tôi chưa thể xử lý yêu cầu của bạn. Vui lòng thử lại sau ít phút.',
     },
 };
 export default function ErrorPage({ status }: { status: number }) {
@@ -46,7 +46,7 @@ export default function ErrorPage({ status }: { status: number }) {
                     href={home()}
                     className="rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
                 >
-                    Kembali ke Home
+                    Quay lại trang chủ
                 </Link>
             </div>
         </main>

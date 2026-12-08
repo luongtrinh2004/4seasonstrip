@@ -26,7 +26,7 @@ describe('index', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('public/packages/index')
                 ->where('site.company_name', 'Arcadia Travel')
-                ->where('seo.title', 'Paket Wisata — Arcadia Travel')
+                ->where('seo.title', 'Tour du lịch — Arcadia Travel')
                 ->where('packages.total', 10)
                 ->where('packages.per_page', 9)
                 ->where('packages.current_page', 1)

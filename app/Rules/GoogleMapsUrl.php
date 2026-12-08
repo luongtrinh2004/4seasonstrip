@@ -16,7 +16,7 @@ class GoogleMapsUrl implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! self::isValid($value)) {
-            $fail('URL Google Maps harus menggunakan maps.app.goo.gl atau halaman Maps resmi Google.');
+            $fail('URL Google Maps phải dùng maps.app.goo.gl hoặc trang Google Maps chính thức.');
         }
     }
 
@@ -43,11 +43,11 @@ class GoogleMapsUrl implements ValidationRule
             return str_starts_with($path, '/maps');
         }
 
-        if (in_array($host, ['maps.google.com', 'maps.google.co.id'], true)) {
+        if (in_array($host, ['maps.google.com', 'maps.google.com.vn', 'maps.google.co.id'], true)) {
             return true;
         }
 
-        return in_array($host, ['google.com', 'www.google.com', 'google.co.id', 'www.google.co.id'], true)
+        return in_array($host, ['google.com', 'www.google.com', 'google.com.vn', 'www.google.com.vn', 'google.co.id', 'www.google.co.id'], true)
             && str_starts_with($path, '/maps');
     }
 }

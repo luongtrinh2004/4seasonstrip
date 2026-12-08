@@ -56,33 +56,30 @@ export default function Home({
                 <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-10">
                     <div className="grid gap-8">
                         <SectionHeading
-                            eyebrow="Tentang Kami"
+                            eyebrow="Về chúng tôi"
                             title={content.about_title}
                             description={content.about_description}
                             align="left"
                         />
                         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                            <ValuePoint
-                                icon={Compass}
-                                title="Pilihan terkurasi"
-                            />
+                            <ValuePoint icon={Compass} title="Tour chọn lọc" />
                             <ValuePoint
                                 icon={ShieldCheck}
-                                title="Perjalanan nyaman"
+                                title="Hành trình an tâm"
                             />
                             <ValuePoint
                                 icon={Sparkles}
-                                title="Layanan personal"
+                                title="Phục vụ tận tâm"
                             />
                         </div>
-                        {site.whatsapp_url && (
+                        {site.zalo_url && (
                             <a
-                                href={site.whatsapp_url}
+                                href={site.zalo_url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex w-fit items-center gap-2 rounded-full text-sm font-semibold text-emerald-700 transition hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600"
                             >
-                                Ceritakan rencana perjalanan Anda
+                                Chia sẻ kế hoạch chuyến đi của bạn
                                 <ArrowRight
                                     className="size-4"
                                     aria-hidden="true"
@@ -101,7 +98,7 @@ export default function Home({
             >
                 <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:px-10">
                     <SectionHeading
-                        eyebrow="Jelajahi Destinasi"
+                        eyebrow="Khám phá điểm đến"
                         title={content.packages_title}
                         description={content.packages_subtitle}
                     />
@@ -118,7 +115,7 @@ export default function Home({
                                 >
                                     <PackageCard
                                         travelPackage={travelPackage}
-                                        whatsappUrl={site.whatsapp_url}
+                                        zaloUrl={site.zalo_url}
                                     />
                                 </div>
                             ))}
@@ -133,11 +130,11 @@ export default function Home({
                             </span>
                             <div className="grid gap-2">
                                 <h3 className="font-semibold text-slate-900">
-                                    Paket pilihan sedang kami siapkan
+                                    Các tour nổi bật đang được chuẩn bị
                                 </h3>
                                 <p className="text-sm leading-6 text-slate-600">
-                                    Hubungi tim kami untuk mendapatkan
-                                    rekomendasi perjalanan yang paling sesuai.
+                                    Liên hệ với chúng tôi để được gợi ý hành
+                                    trình phù hợp nhất với bạn.
                                 </p>
                             </div>
                         </div>
@@ -152,7 +149,7 @@ export default function Home({
                 >
                     <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:px-10">
                         <SectionHeading
-                            eyebrow="Testimoni"
+                            eyebrow="Đánh giá khách hàng"
                             title={content.testimonials_title}
                             description={content.testimonials_subtitle}
                         />
@@ -175,7 +172,7 @@ export default function Home({
                     <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
                         <div className="grid max-w-3xl gap-4">
                             <p className="text-sm font-semibold tracking-[0.2em] text-emerald-200 uppercase">
-                                Mulai Perjalanan
+                                Bắt đầu hành trình
                             </p>
                             <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                                 {content.cta_title}
@@ -186,9 +183,9 @@ export default function Home({
                                 </p>
                             )}
                         </div>
-                        {site.whatsapp_url && (
+                        {site.zalo_url && (
                             <a
-                                href={site.whatsapp_url}
+                                href={site.zalo_url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-emerald-800 shadow-lg transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -239,7 +236,7 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
                 {primaryImage?.cover_url ? (
                     <img
                         src={primaryImage.cover_url}
-                        alt={`Destinasi ${primaryImage.destination}`}
+                        alt={`Điểm đến ${primaryImage.destination}`}
                         loading="lazy"
                         className="size-full object-cover"
                     />
@@ -254,7 +251,7 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
                     {secondaryImage?.cover_url ? (
                         <img
                             src={secondaryImage.cover_url}
-                            alt={`Destinasi ${secondaryImage.destination}`}
+                            alt={`Điểm đến ${secondaryImage.destination}`}
                             loading="lazy"
                             className="size-full object-cover"
                         />
@@ -270,10 +267,10 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
             </div>
             <div className="absolute top-8 right-0 rounded-2xl bg-white px-5 py-4 shadow-xl shadow-slate-900/10">
                 <p className="text-xs font-medium text-slate-500">
-                    Destinasi pilihan
+                    Điểm đến nổi bật
                 </p>
                 <p className="mt-1 font-semibold text-emerald-700">
-                    Jelajahi Indonesia
+                    Khám phá Việt Nam
                 </p>
             </div>
         </div>

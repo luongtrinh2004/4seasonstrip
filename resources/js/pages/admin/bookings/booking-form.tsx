@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatCurrency } from '@/lib/format';
 import { index, show } from '@/routes/admin/bookings';
 
 export type CustomerOption = { id: number; name: string; phone: string };
@@ -85,10 +86,10 @@ export default function BookingForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Detail booking</CardTitle>
+                            <CardTitle>Thông tin booking</CardTitle>
                             <CardDescription>
-                                Pilih customer, paket, tanggal berangkat, dan
-                                jumlah peserta. Total dihitung oleh server.
+                                Chọn khách hàng, tour, ngày khởi hành và số
+                                khách. Tổng tiền do hệ thống tính.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
@@ -96,7 +97,7 @@ export default function BookingForm({
                             <div className="grid gap-5 md:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="customer_id">
-                                        Customer
+                                        Khách hàng
                                     </Label>
                                     <select
                                         id="customer_id"
@@ -108,7 +109,7 @@ export default function BookingForm({
                                         required
                                     >
                                         <option value="" disabled>
-                                            Pilih customer
+                                            Chọn khách hàng
                                         </option>
                                         {customers.map((customer) => (
                                             <option
@@ -124,7 +125,7 @@ export default function BookingForm({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="package_id">Package</Label>
+                                    <Label htmlFor="package_id">Tour</Label>
                                     <select
                                         id="package_id"
                                         name="package_id"
@@ -136,7 +137,7 @@ export default function BookingForm({
                                         required
                                     >
                                         <option value="" disabled>
-                                            Pilih package
+                                            Chọn tour
                                         </option>
                                         {packages.map((packageData) => (
                                             <option
@@ -155,7 +156,7 @@ export default function BookingForm({
                             <div className="grid gap-5 md:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="departure_date">
-                                        Tanggal keberangkatan
+                                        Ngày khởi hành
                                     </Label>
                                     <Input
                                         id="departure_date"
@@ -175,7 +176,7 @@ export default function BookingForm({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="participant_count">
-                                        Jumlah peserta
+                                        Số khách
                                     </Label>
                                     <Input
                                         id="participant_count"
@@ -199,7 +200,7 @@ export default function BookingForm({
 
                             <div className="bg-muted rounded-lg p-4">
                                 <p className="text-muted-foreground text-sm">
-                                    Estimasi total
+                                    Tổng tiền tạm tính
                                 </p>
                                 <p className="text-xl font-semibold">
                                     {formatCurrency(estimatedTotal)}
@@ -208,7 +209,7 @@ export default function BookingForm({
                                     {formatCurrency(
                                         Number(selectedPackage?.price ?? 0),
                                     )}{' '}
-                                    × {participantCount} peserta
+                                    × {participantCount} khách
                                 </p>
                             </div>
                         </CardContent>
@@ -223,25 +224,17 @@ export default function BookingForm({
                             }
                         >
                             {processing
-                                ? 'Menyimpan...'
+                                ? 'Đang lưu…'
                                 : booking
-                                  ? 'Simpan perubahan'
-                                  : 'Buat booking'}
+                                  ? 'Lưu thay đổi'
+                                  : 'Tạo booking'}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={cancelHref}>Batal</Link>
+                            <Link href={cancelHref}>Hủy</Link>
                         </Button>
                     </div>
                 </>
             )}
         </Form>
     );
-}
-
-export function formatCurrency(value: number): string {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0,
-    }).format(value);
 }

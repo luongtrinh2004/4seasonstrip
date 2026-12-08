@@ -4,7 +4,7 @@ namespace App\Actions;
 
 use App\Models\SiteSetting;
 use App\Rules\GoogleMapsUrl;
-use Illuminate\Support\Str;
+use App\Support\VietnamesePhone;
 
 class GetPublicSiteData
 {
@@ -18,7 +18,7 @@ class GetPublicSiteData
      *     google_maps_url: string|null,
      *     company_phone: string|null,
      *     company_email: string|null,
-     *     whatsapp_url: string|null,
+     *     zalo_url: string|null,
      *     social_urls: array{
      *         facebook: string|null,
      *         instagram: string|null,
@@ -41,7 +41,7 @@ class GetPublicSiteData
                 : null,
             'company_phone' => $settings['company_phone'],
             'company_email' => $settings['company_email'],
-            'whatsapp_url' => $this->whatsappUrl($settings['whatsapp_number']),
+            'zalo_url' => $this->zaloUrl($settings['zalo_number']),
             'social_urls' => [
                 'facebook' => $this->safeExternalUrl($settings['facebook_url']),
                 'instagram' => $this->safeExternalUrl($settings['instagram_url']),
@@ -58,26 +58,17 @@ class GetPublicSiteData
             ? $url : null;
     }
 
-    private function whatsappUrl(?string $number): ?string
+    /**
+     * Link chat Zalo theo số điện thoại Việt Nam: "0909 123 456" / "+84909123456" → https://zalo.me/0909123456.
+     */
+    private function zaloUrl(?string $number): ?string
     {
-        if (blank($number) || ! preg_match('/^\+?[0-9 ()-]+$/', $number)) {
+        $normalizedNumber = VietnamesePhone::normalize($number);
+
+        if (! is_string($normalizedNumber) || ! VietnamesePhone::isValid($normalizedNumber)) {
             return null;
         }
 
-        $normalizedNumber = preg_replace('/\D+/', '', $number);
-
-        if (blank($normalizedNumber)) {
-            return null;
-        }
-
-        if (Str::startsWith($normalizedNumber, '0')) {
-            $normalizedNumber = '62'.Str::after($normalizedNumber, '0');
-        }
-
-        if (! preg_match('/^[1-9][0-9]{7,14}$/', $normalizedNumber)) {
-            return null;
-        }
-
-        return 'https://wa.me/'.$normalizedNumber;
+        return 'https://zalo.me/'.$normalizedNumber;
     }
 }

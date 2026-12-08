@@ -42,8 +42,8 @@ class PublicPackageController extends Controller
         return Inertia::render('public/packages/index', [
             'site' => $site,
             'seo' => app(GetPublicSeo::class)->handle(
-                'Paket Wisata — '.$site['company_name'],
-                'Temukan paket wisata pilihan untuk perjalanan berkesan bersama '.$site['company_name'].'.',
+                'Tour du lịch — '.$site['company_name'],
+                'Khám phá các tour du lịch chọn lọc cho chuyến đi đáng nhớ cùng '.$site['company_name'].'.',
                 'packages.index', $packages->currentPage() > 1 ? ['page' => $packages->currentPage()] : [],
                 $packages->items()[0]['cover_url'] ?? null,
             ),

@@ -5,17 +5,15 @@ import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    formatCurrency,
-    type BookingData,
-} from '@/pages/admin/bookings/booking-form';
+import { formatCurrency, formatDate } from '@/lib/format';
+import { type BookingData } from '@/pages/admin/bookings/booking-form';
 import { create, edit, show } from '@/routes/admin/bookings';
 
 const statusLabels: Record<string, string> = {
-    pending: 'Pending',
-    confirmed: 'Dikonfirmasi',
-    cancelled: 'Dibatalkan',
-    completed: 'Selesai',
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    cancelled: 'Đã hủy',
+    completed: 'Hoàn thành',
 };
 
 export default function BookingsIndex({
@@ -26,7 +24,11 @@ export default function BookingsIndex({
     const { auth } = usePage().props;
 
     function deleteBooking(booking: BookingData) {
-        if (!window.confirm(`Hapus booking #${booking.id}?`)) {
+        if (
+            !window.confirm(
+                `Bạn có chắc muốn xóa booking #${booking.id}? Thao tác này không thể hoàn tác.`,
+            )
+        ) {
             return;
         }
         router.delete(destroy.url(booking.id), { preserveScroll: true });
@@ -34,18 +36,18 @@ export default function BookingsIndex({
 
     return (
         <>
-            <Head title="Bookings" />
+            <Head title="Booking" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Bookings"
-                        description="Pantau pemesanan, total harga, tanggal berangkat, dan status."
+                        title="Booking"
+                        description="Theo dõi booking, tổng tiền, ngày khởi hành và trạng thái."
                     />
                     {auth.permissions.createBookings && (
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                Buat booking
+                                Tạo booking
                             </Link>
                         </Button>
                     )}
@@ -60,11 +62,11 @@ export default function BookingsIndex({
                                 </div>
                                 <div>
                                     <h2 className="font-semibold">
-                                        Belum ada booking
+                                        Chưa có booking nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Buat booking pertama dari data customer
-                                        dan package.
+                                        Tạo booking đầu tiên từ dữ liệu khách
+                                        hàng và tour.
                                     </p>
                                 </div>
                             </div>
@@ -92,7 +94,7 @@ export default function BookingsIndex({
                                     <div className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm">
                                         <div>
                                             <p className="text-muted-foreground text-xs">
-                                                Keberangkatan
+                                                Ngày khởi hành
                                             </p>
                                             <p className="font-medium">
                                                 {formatDate(
@@ -102,7 +104,7 @@ export default function BookingsIndex({
                                         </div>
                                         <div>
                                             <p className="text-muted-foreground text-xs">
-                                                Peserta
+                                                Số khách
                                             </p>
                                             <p className="flex items-center gap-1 font-medium">
                                                 <Users className="size-4" />
@@ -111,7 +113,7 @@ export default function BookingsIndex({
                                         </div>
                                         <div className="col-span-2">
                                             <p className="text-muted-foreground text-xs">
-                                                Total
+                                                Tổng tiền
                                             </p>
                                             <p className="font-semibold">
                                                 {formatCurrency(
@@ -128,7 +130,7 @@ export default function BookingsIndex({
                                         >
                                             <Link href={show(booking.id)}>
                                                 <Eye />
-                                                Detail
+                                                Xem chi tiết
                                             </Link>
                                         </Button>
                                         {auth.permissions.editBookings &&
@@ -142,7 +144,7 @@ export default function BookingsIndex({
                                                         href={edit(booking.id)}
                                                     >
                                                         <Pencil />
-                                                        Edit
+                                                        Sửa
                                                     </Link>
                                                 </Button>
                                             )}
@@ -155,7 +157,7 @@ export default function BookingsIndex({
                                                 }
                                             >
                                                 <Trash2 />
-                                                Hapus
+                                                Xóa
                                             </Button>
                                         )}
                                     </div>
@@ -183,11 +185,4 @@ export function StatusBadge({ status }: { status: string }) {
             {statusLabels[status] ?? status}
         </Badge>
     );
-}
-
-export function formatDate(value: string): string {
-    return new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'long',
-        timeZone: 'UTC',
-    }).format(new Date(`${value}T00:00:00Z`));
 }

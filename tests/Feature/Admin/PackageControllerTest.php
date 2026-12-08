@@ -78,8 +78,8 @@ describe('create and update', function () {
 
         $package = Package::query()->sole();
 
-        expect($package->title)->toBe('Paket Wisata Bali')
-            ->and($package->slug)->toBe('paket-wisata-bali')
+        expect($package->title)->toBe('Tour Đà Nẵng - Hội An')
+            ->and($package->slug)->toBe('tour-da-nang-hoi-an')
             ->and($package->getMedia('cover'))->toHaveCount(1)
             ->and($package->getMedia('gallery'))->toHaveCount(2);
 
@@ -107,7 +107,7 @@ describe('create and update', function () {
         )->assertSessionHasNoErrors();
 
         expect(Package::query()->orderBy('id')->pluck('slug')->all())
-            ->toBe(['paket-wisata-bali', 'paket-wisata-bali-1']);
+            ->toBe(['tour-da-nang-hoi-an', 'tour-da-nang-hoi-an-1']);
     });
 
     test('invalid package input and files are rejected without creating data', function () {
@@ -267,9 +267,9 @@ describe('status gallery and deletion', function () {
 function validPackagePayload(array $overrides = []): array
 {
     return array_replace([
-        'title' => 'Paket Wisata Bali',
-        'description' => 'Nikmati liburan lengkap di Bali bersama pemandu lokal.',
-        'destination' => 'Bali',
+        'title' => 'Tour Đà Nẵng - Hội An',
+        'description' => 'Trọn gói nghỉ dưỡng tại Đà Nẵng cùng hướng dẫn viên địa phương.',
+        'destination' => 'Đà Nẵng',
         'duration_days' => 4,
         'price' => 2500000,
         'is_featured' => false,

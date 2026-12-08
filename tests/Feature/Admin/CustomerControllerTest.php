@@ -58,9 +58,9 @@ describe('create and update', function () {
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('admin.customers.index'));
         $this->assertDatabaseHas('customers', [
-            'name' => 'Siti Rahma',
+            'name' => 'Nguyễn Thị Lan',
             'email' => 'siti@example.com',
-            'phone' => '081234567890',
+            'phone' => '0912345678',
         ]);
     });
 
@@ -70,7 +70,7 @@ describe('create and update', function () {
         $response = $this->actingAs($staff)
             ->post(route('admin.customers.store'), validCustomerPayload([
                 'name' => '',
-                'email' => 'bukan-email',
+                'email' => 'khong-phai-email',
                 'phone' => '',
             ]));
 
@@ -78,19 +78,87 @@ describe('create and update', function () {
         $this->assertDatabaseCount('customers', 0);
     });
 
+    test('customer phone numbers are normalized to the vietnamese domestic format', function () {
+        $staff = customerModuleUser('staff@travel.com');
+
+        $this->actingAs($staff)
+            ->post(route('admin.customers.store'), validCustomerPayload([
+                'phone' => '+84 912-345-678',
+            ]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.customers.index'));
+
+        $this->assertDatabaseHas('customers', ['phone' => '0912345678']);
+    });
+
+    test('invalid vietnamese phone numbers are rejected with a vietnamese message', function () {
+        $staff = customerModuleUser('staff@travel.com');
+
+        $this->actingAs($staff)
+            ->post(route('admin.customers.store'), validCustomerPayload([
+                'phone' => '0123',
+            ]))
+            ->assertSessionHasErrors([
+                'phone' => 'Số điện thoại không hợp lệ, ví dụ: 0912345678.',
+            ]);
+
+        $this->assertDatabaseCount('customers', 0);
+    });
+
+    test('customer validation messages are shown in vietnamese', function () {
+        $staff = customerModuleUser('staff@travel.com');
+
+        $this->actingAs($staff)
+            ->post(route('admin.customers.store'), validCustomerPayload([
+                'name' => '',
+                'email' => 'khong-phai-email',
+            ]))
+            ->assertSessionHasErrors([
+                'name' => 'Vui lòng nhập họ tên.',
+                'email' => 'Email phải là địa chỉ email hợp lệ.',
+            ]);
+    });
+
+    test('updating a customer also normalizes and validates the phone number', function () {
+        $staff = customerModuleUser('staff@travel.com');
+        $customer = Customer::factory()->create();
+
+        $this->actingAs($staff)
+            ->put(route('admin.customers.update', $customer), validCustomerPayload([
+                'phone' => '84 98 765 4321',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        expect($customer->refresh()->phone)->toBe('0987654321');
+
+        $this->actingAs($staff)
+            ->put(route('admin.customers.update', $customer), validCustomerPayload([
+                'phone' => '081234',
+            ]))
+            ->assertSessionHasErrors(['phone' => 'Số điện thoại không hợp lệ, ví dụ: 0912345678.']);
+    });
+
+    test('staff sees a vietnamese toast after creating a customer', function () {
+        $staff = customerModuleUser('staff@travel.com');
+
+        $this->actingAs($staff)
+            ->post(route('admin.customers.store'), validCustomerPayload())
+            ->assertInertiaFlash('toast.message', 'Đã tạo khách hàng.');
+    });
+
     test('staff can update a customer', function () {
         $staff = customerModuleUser('staff@travel.com');
-        $customer = Customer::factory()->create(['name' => 'Nama Lama']);
+        $customer = Customer::factory()->create(['name' => 'Tên cũ']);
 
         $this->actingAs($staff)
             ->put(
                 route('admin.customers.update', $customer),
-                validCustomerPayload(['name' => 'Nama Baru']),
+                validCustomerPayload(['name' => 'Tên mới']),
             )
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('admin.customers.index'));
 
-        expect($customer->refresh()->name)->toBe('Nama Baru');
+        expect($customer->refresh()->name)->toBe('Tên mới');
     });
 });
 
@@ -128,9 +196,9 @@ describe('deletion', function () {
 function validCustomerPayload(array $overrides = []): array
 {
     return array_replace([
-        'name' => 'Siti Rahma',
+        'name' => 'Nguyễn Thị Lan',
         'email' => 'siti@example.com',
-        'phone' => '081234567890',
-        'address' => 'Jl. Merdeka No. 10, Jakarta',
+        'phone' => '0912345678',
+        'address' => '12 Lê Lợi, Quận 1, TP. Hồ Chí Minh',
     ], $overrides);
 }

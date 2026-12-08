@@ -16,7 +16,7 @@ class PaymentFactory extends Factory
         return [
             'invoice_id' => Invoice::factory(),
             'payment_reference' => 'PAY-'.$this->faker->unique()->numerify('########'),
-            'amount' => $this->faker->numberBetween(500000, 5000000),
+            'amount' => $this->faker->numberBetween(10, 150) * 100000,
             'payment_method' => $this->faker->randomElement([
                 'cash',
                 'bank_transfer',
@@ -29,7 +29,7 @@ class PaymentFactory extends Factory
                 'failed',
             ]),
             'paid_at' => $this->faker->optional()->dateTimeBetween('-1 month', 'now'),
-            'notes' => $this->faker->optional()->sentence(),
+            'notes' => $this->faker->optional()->randomElement(['Khách chuyển khoản đặt cọc.', 'Thanh toán phần còn lại.', 'Thanh toán tại văn phòng.']),
         ];
     }
 }

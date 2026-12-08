@@ -1,9 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    BookOpen,
     ChartNoAxesCombined,
     CalendarCheck2,
-    FolderGit2,
     Images,
     LayoutGrid,
     MapPinned,
@@ -14,7 +12,6 @@ import {
 } from 'lucide-react';
 import { edit as editSiteSettings } from '@/actions/App/Http/Controllers/Admin/SiteSettingController';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -36,19 +33,6 @@ import { index as reportsIndex } from '@/routes/admin/reports';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import type { NavItem } from '@/types';
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     const { auth } = usePage().props;
     const mainNavItems: NavItem[] = [
@@ -61,7 +45,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewBanners) {
         mainNavItems.push({
-            title: 'Banners',
+            title: 'Banner',
             href: bannersIndex(),
             icon: Images,
         });
@@ -69,7 +53,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewPackages) {
         mainNavItems.push({
-            title: 'Packages',
+            title: 'Tour',
             href: packagesIndex(),
             icon: MapPinned,
         });
@@ -77,7 +61,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewTestimonials) {
         mainNavItems.push({
-            title: 'Testimonials',
+            title: 'Đánh giá khách hàng',
             href: testimonialsIndex(),
             icon: MessageSquareQuote,
         });
@@ -85,7 +69,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewCustomers) {
         mainNavItems.push({
-            title: 'Customers',
+            title: 'Khách hàng',
             href: customersIndex(),
             icon: UsersRound,
         });
@@ -93,7 +77,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewBookings) {
         mainNavItems.push({
-            title: 'Bookings',
+            title: 'Booking',
             href: bookingsIndex(),
             icon: CalendarCheck2,
         });
@@ -101,7 +85,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewInvoices) {
         mainNavItems.push({
-            title: 'Invoices',
+            title: 'Hóa đơn',
             href: invoicesIndex(),
             icon: ReceiptText,
         });
@@ -109,7 +93,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewReports) {
         mainNavItems.push({
-            title: 'Laporan',
+            title: 'Báo cáo',
             href: reportsIndex(),
             icon: ChartNoAxesCombined,
         });
@@ -117,7 +101,7 @@ export function AppSidebar() {
 
     if (auth.permissions.manageSiteSettings) {
         mainNavItems.push({
-            title: 'Site settings',
+            title: 'Cấu hình website',
             href: editSiteSettings(),
             icon: Settings2,
         });
@@ -142,7 +126,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

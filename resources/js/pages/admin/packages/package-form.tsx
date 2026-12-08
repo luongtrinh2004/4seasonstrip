@@ -98,7 +98,12 @@ export default function PackageForm({
     }
 
     function removeGalleryImage(image: GalleryImage) {
-        if (!packageData || !window.confirm('Hapus gambar dari gallery?')) {
+        if (
+            !packageData ||
+            !window.confirm(
+                'Bạn có chắc muốn xóa ảnh này khỏi album? Thao tác này không thể hoàn tác.',
+            )
+        ) {
             return;
         }
 
@@ -124,14 +129,15 @@ export default function PackageForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Informasi package</CardTitle>
+                            <CardTitle>Thông tin tour</CardTitle>
                             <CardDescription>
-                                Detail utama paket wisata yang akan ditawarkan.
+                                Thông tin chính của tour du lịch sẽ giới thiệu
+                                tới khách hàng.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="title">Nama package</Label>
+                                <Label htmlFor="title">Tên tour</Label>
                                 <Input
                                     id="title"
                                     name="title"
@@ -141,13 +147,13 @@ export default function PackageForm({
                                 <InputError message={errors.title} />
                                 {packageData && (
                                     <p className="text-muted-foreground text-xs">
-                                        Slug saat ini: {packageData.slug}
+                                        Slug hiện tại: {packageData.slug}
                                     </p>
                                 )}
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="description">Deskripsi</Label>
+                                <Label htmlFor="description">Mô tả</Label>
                                 <Textarea
                                     id="description"
                                     name="description"
@@ -163,7 +169,7 @@ export default function PackageForm({
                             <div className="grid gap-5 md:grid-cols-3">
                                 <div className="grid gap-2 md:col-span-1">
                                     <Label htmlFor="destination">
-                                        Destinasi
+                                        Điểm đến
                                     </Label>
                                     <Input
                                         id="destination"
@@ -171,7 +177,7 @@ export default function PackageForm({
                                         defaultValue={
                                             packageData?.destination ?? ''
                                         }
-                                        placeholder="Bali"
+                                        placeholder="Vịnh Hạ Long, Quảng Ninh"
                                         required
                                     />
                                     <InputError message={errors.destination} />
@@ -179,7 +185,7 @@ export default function PackageForm({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="duration_days">
-                                        Durasi (hari)
+                                        Thời lượng (ngày)
                                     </Label>
                                     <Input
                                         id="duration_days"
@@ -199,7 +205,7 @@ export default function PackageForm({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="price">
-                                        Harga per orang
+                                        Giá mỗi khách (VND)
                                     </Label>
                                     <Input
                                         id="price"
@@ -211,6 +217,9 @@ export default function PackageForm({
                                         placeholder="1500000"
                                         required
                                     />
+                                    <p className="text-muted-foreground text-xs">
+                                        Đơn vị: VND
+                                    </p>
                                     <InputError message={errors.price} />
                                 </div>
                             </div>
@@ -218,8 +227,8 @@ export default function PackageForm({
                             <div className="grid gap-4 md:grid-cols-2">
                                 <StatusControl
                                     id="is_active"
-                                    title="Package aktif"
-                                    description="Package aktif dapat ditampilkan dan dipesan pelanggan."
+                                    title="Hiển thị tour"
+                                    description="Tour đang hiển thị sẽ xuất hiện trên website và khách hàng có thể đặt tour."
                                     active={isActive}
                                     onToggle={() =>
                                         setIsActive((active) => !active)
@@ -227,8 +236,8 @@ export default function PackageForm({
                                 />
                                 <StatusControl
                                     id="is_featured"
-                                    title="Package unggulan"
-                                    description="Package unggulan dapat diprioritaskan di landing page."
+                                    title="Tour nổi bật"
+                                    description="Tour nổi bật được ưu tiên hiển thị trên trang chủ."
                                     active={isFeatured}
                                     onToggle={() =>
                                         setIsFeatured((featured) => !featured)
@@ -252,23 +261,24 @@ export default function PackageForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Cover package</CardTitle>
+                            <CardTitle>Ảnh đại diện tour</CardTitle>
                             <CardDescription>
-                                Gambar utama JPEG, PNG, atau WebP maksimal 5 MB.
+                                Ảnh chính định dạng JPEG, PNG hoặc WebP, tối đa
+                                5 MB.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
                             <div className="grid gap-2">
                                 <Label htmlFor="cover">
                                     {packageData
-                                        ? 'Ganti cover'
-                                        : 'Pilih cover'}
+                                        ? 'Thay ảnh'
+                                        : 'Chọn ảnh đại diện'}
                                 </Label>
                                 <div className="relative flex min-h-36 items-center justify-center rounded-lg border border-dashed p-6">
                                     <div className="grid justify-items-center gap-2 text-center">
                                         <Upload className="text-muted-foreground size-6" />
                                         <p className="text-muted-foreground text-sm">
-                                            Klik untuk memilih gambar cover.
+                                            Nhấn để chọn ảnh đại diện.
                                         </p>
                                     </div>
                                     <input
@@ -292,7 +302,7 @@ export default function PackageForm({
                                 {coverPreviewUrl ? (
                                     <img
                                         src={coverPreviewUrl}
-                                        alt="Preview cover package"
+                                        alt="Xem trước ảnh đại diện tour"
                                         className="size-full object-cover"
                                     />
                                 ) : (
@@ -304,16 +314,15 @@ export default function PackageForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Gallery</CardTitle>
+                            <CardTitle>Album ảnh</CardTitle>
                             <CardDescription>
-                                Pilih hingga 12 gambar tambahan dalam satu kali
-                                unggah.
+                                Chọn tối đa 12 ảnh bổ sung cho mỗi lần tải lên.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             {packageData && packageData.gallery.length > 0 && (
                                 <div className="grid gap-3">
-                                    <Label>Gallery tersimpan</Label>
+                                    <Label>Ảnh đã lưu trong album</Label>
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                                         {packageData.gallery.map((image) => (
                                             <div
@@ -333,7 +342,7 @@ export default function PackageForm({
                                                     size="icon"
                                                     variant="destructive"
                                                     className="absolute top-2 right-2"
-                                                    aria-label="Hapus gambar gallery"
+                                                    aria-label="Xóa ảnh khỏi album"
                                                     onClick={() =>
                                                         removeGalleryImage(
                                                             image,
@@ -350,7 +359,7 @@ export default function PackageForm({
 
                             <div className="grid gap-2">
                                 <Label htmlFor="gallery">
-                                    Tambah gambar gallery
+                                    Thêm ảnh vào album
                                 </Label>
                                 <Input
                                     id="gallery"
@@ -374,7 +383,7 @@ export default function PackageForm({
                                         >
                                             <img
                                                 src={url}
-                                                alt={`Preview gallery ${index + 1}`}
+                                                alt={`Xem trước ảnh ${index + 1}`}
                                                 className="size-full object-cover"
                                             />
                                         </div>
@@ -390,7 +399,7 @@ export default function PackageForm({
                                         max="100"
                                     />
                                     <p className="text-muted-foreground text-xs">
-                                        Mengunggah {progress.percentage}%
+                                        Đang tải lên… {progress.percentage}%
                                     </p>
                                 </div>
                             )}
@@ -400,13 +409,13 @@ export default function PackageForm({
                     <div className="flex items-center gap-3">
                         <Button disabled={processing}>
                             {processing
-                                ? 'Menyimpan...'
+                                ? 'Đang lưu…'
                                 : packageData
-                                  ? 'Simpan perubahan'
-                                  : 'Buat package'}
+                                  ? 'Lưu thay đổi'
+                                  : 'Tạo tour'}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={index()}>Batal</Link>
+                            <Link href={index()}>Hủy</Link>
                         </Button>
                     </div>
                 </>
@@ -444,7 +453,7 @@ function StatusControl({
                 onClick={onToggle}
             >
                 {icon}
-                {active ? 'Ya' : 'Tidak'}
+                {active ? 'Có' : 'Không'}
             </Button>
         </div>
     );

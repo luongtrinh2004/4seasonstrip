@@ -110,7 +110,7 @@ class RoleAndPermissionSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@travel.com'],
             [
-                'name' => 'Admin Travel',
+                'name' => 'Quản trị hệ thống',
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
             ]
@@ -120,7 +120,7 @@ class RoleAndPermissionSeeder extends Seeder
         $staff = User::firstOrCreate(
             ['email' => 'staff@travel.com'],
             [
-                'name' => 'Staff Travel',
+                'name' => 'Nhân viên Sale',
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
             ]

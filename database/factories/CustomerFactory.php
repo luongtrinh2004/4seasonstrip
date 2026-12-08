@@ -15,8 +15,14 @@ class CustomerFactory extends Factory
         return [
             'name' => $this->faker->name(),
             'email' => $this->faker->unique()->safeEmail(),
-            'phone' => $this->faker->phoneNumber(),
-            'address' => $this->faker->address(),
+            'phone' => '09'.$this->faker->numerify('########'),
+            'address' => $this->faker->randomElement([
+                'Quận 1, TP. Hồ Chí Minh',
+                'Quận Ba Đình, Hà Nội',
+                'Quận Hải Châu, Đà Nẵng',
+                'TP. Nha Trang, Khánh Hòa',
+                'Quận Ninh Kiều, Cần Thơ',
+            ]),
         ];
     }
 }

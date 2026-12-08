@@ -31,7 +31,7 @@ class PublicBookingController extends Controller
 
             if ($totalInCents > 999999999999) {
                 throw ValidationException::withMessages([
-                    'participant_count' => 'Total harga melebihi batas pemesanan. Kurangi jumlah peserta atau hubungi admin.',
+                    'participant_count' => 'Tổng tiền vượt quá giới hạn cho phép của một booking. Vui lòng giảm số khách hoặc liên hệ với chúng tôi.',
                 ]);
             }
 
@@ -56,7 +56,7 @@ class PublicBookingController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Pengajuan booking diterima. Admin akan menghubungi Anda untuk mengonfirmasi ketersediaan dan keberangkatan.',
+            'message' => 'Đã nhận yêu cầu đặt tour. Chúng tôi sẽ liên hệ với bạn để xác nhận chỗ và lịch khởi hành.',
         ]);
 
         return to_route('packages.show', ['package' => $package->slug]);

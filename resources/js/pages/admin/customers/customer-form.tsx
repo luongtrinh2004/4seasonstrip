@@ -50,20 +50,21 @@ export default function CustomerForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Data customer</CardTitle>
+                            <CardTitle>Thông tin khách hàng</CardTitle>
                             <CardDescription>
-                                Simpan identitas dan kontak yang dapat digunakan
-                                untuk pemesanan.
+                                Lưu thông tin và liên hệ của khách hàng để sử
+                                dụng khi đặt tour.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Nama lengkap</Label>
+                                <Label htmlFor="name">Họ và tên</Label>
                                 <Input
                                     id="name"
                                     name="name"
                                     defaultValue={customer?.name ?? ''}
                                     autoComplete="name"
+                                    placeholder="Nguyễn Văn An"
                                     required
                                 />
                                 <InputError message={errors.name} />
@@ -78,17 +79,19 @@ export default function CustomerForm({
                                         type="email"
                                         defaultValue={customer?.email ?? ''}
                                         autoComplete="email"
+                                        placeholder="nguyenvanan@example.com"
                                     />
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="phone">Nomor telepon</Label>
+                                    <Label htmlFor="phone">Số điện thoại</Label>
                                     <Input
                                         id="phone"
                                         name="phone"
                                         type="tel"
                                         defaultValue={customer?.phone ?? ''}
                                         autoComplete="tel"
+                                        placeholder="0912345678"
                                         required
                                     />
                                     <InputError message={errors.phone} />
@@ -96,13 +99,14 @@ export default function CustomerForm({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="address">Alamat</Label>
+                                <Label htmlFor="address">Địa chỉ</Label>
                                 <Textarea
                                     id="address"
                                     name="address"
                                     defaultValue={customer?.address ?? ''}
                                     className="min-h-28"
                                     autoComplete="street-address"
+                                    placeholder="123 Lê Lợi, Quận 1, TP. Hồ Chí Minh"
                                 />
                                 <InputError message={errors.address} />
                             </div>
@@ -112,13 +116,13 @@ export default function CustomerForm({
                     <div className="flex gap-3">
                         <Button disabled={processing}>
                             {processing
-                                ? 'Menyimpan...'
+                                ? 'Đang lưu…'
                                 : customer
-                                  ? 'Simpan perubahan'
-                                  : 'Buat customer'}
+                                  ? 'Lưu thay đổi'
+                                  : 'Thêm khách hàng'}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={index()}>Batal</Link>
+                            <Link href={index()}>Hủy</Link>
                         </Button>
                     </div>
                 </>

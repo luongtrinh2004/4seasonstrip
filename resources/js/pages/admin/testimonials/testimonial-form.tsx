@@ -78,44 +78,46 @@ export default function TestimonialForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Isi testimonial</CardTitle>
+                            <CardTitle>Nội dung đánh giá</CardTitle>
                             <CardDescription>
-                                Masukkan nama pelanggan, ulasan, rating, dan
-                                status publikasi.
+                                Nhập tên khách hàng, nội dung đánh giá, số sao
+                                và trạng thái hiển thị.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Nama pelanggan</Label>
+                                <Label htmlFor="name">Tên khách hàng</Label>
                                 <Input
                                     id="name"
                                     name="name"
                                     defaultValue={testimonial?.name ?? ''}
-                                    placeholder="Contoh: Budi Santoso"
+                                    placeholder="Ví dụ: Nguyễn Văn An"
                                     required
                                 />
                                 <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="content">Ulasan</Label>
+                                <Label htmlFor="content">
+                                    Nội dung đánh giá
+                                </Label>
                                 <Textarea
                                     id="content"
                                     name="content"
                                     defaultValue={testimonial?.content ?? ''}
                                     className="min-h-36"
-                                    placeholder="Ceritakan pengalaman pelanggan..."
+                                    placeholder="Chia sẻ trải nghiệm của khách hàng..."
                                     required
                                 />
                                 <InputError message={errors.content} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label>Rating</Label>
+                                <Label>Đánh giá (sao)</Label>
                                 <div
                                     className="flex w-fit gap-1"
                                     role="radiogroup"
-                                    aria-label="Rating testimonial"
+                                    aria-label="Số sao đánh giá"
                                 >
                                     {[1, 2, 3, 4, 5].map((value) => (
                                         <button
@@ -123,7 +125,7 @@ export default function TestimonialForm({
                                             type="button"
                                             role="radio"
                                             aria-checked={rating === value}
-                                            aria-label={`${value} bintang`}
+                                            aria-label={`${value} sao`}
                                             className="focus-visible:ring-ring rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none"
                                             onClick={() => setRating(value)}
                                         >
@@ -138,7 +140,7 @@ export default function TestimonialForm({
                                     ))}
                                 </div>
                                 <p className="text-muted-foreground text-sm">
-                                    {rating} dari 5 bintang
+                                    {rating}/5 sao
                                 </p>
                                 <InputError message={errors.rating} />
                             </div>
@@ -146,11 +148,11 @@ export default function TestimonialForm({
                             <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                                 <div className="grid gap-1">
                                     <Label htmlFor="is_active">
-                                        Testimonial aktif
+                                        Hiển thị đánh giá
                                     </Label>
                                     <p className="text-muted-foreground text-sm">
-                                        Testimonial aktif dapat ditampilkan pada
-                                        website publik.
+                                        Đánh giá đang hiển thị sẽ xuất hiện trên
+                                        website.
                                     </p>
                                 </div>
                                 <Button
@@ -162,7 +164,7 @@ export default function TestimonialForm({
                                         setIsActive((active) => !active)
                                     }
                                 >
-                                    {isActive ? 'Ya' : 'Tidak'}
+                                    {isActive ? 'Có' : 'Không'}
                                 </Button>
                             </div>
 
@@ -177,10 +179,10 @@ export default function TestimonialForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Foto pelanggan</CardTitle>
+                            <CardTitle>Ảnh khách hàng</CardTitle>
                             <CardDescription>
-                                Opsional. Gunakan JPEG, PNG, atau WebP maksimal
-                                5 MB.
+                                Không bắt buộc. Định dạng JPEG, PNG hoặc WebP,
+                                tối đa 5 MB.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid items-center gap-5 md:grid-cols-[9rem_minmax(0,1fr)]">
@@ -188,7 +190,7 @@ export default function TestimonialForm({
                                 {photoPreviewUrl ? (
                                     <img
                                         src={photoPreviewUrl}
-                                        alt="Preview foto pelanggan"
+                                        alt="Xem trước ảnh khách hàng"
                                         className="size-full object-cover"
                                     />
                                 ) : (
@@ -199,14 +201,14 @@ export default function TestimonialForm({
                             <div className="grid gap-2">
                                 <Label htmlFor="photo">
                                     {testimonial?.photo_url
-                                        ? 'Ganti foto'
-                                        : 'Pilih foto'}
+                                        ? 'Thay ảnh'
+                                        : 'Chọn ảnh'}
                                 </Label>
                                 <div className="relative flex min-h-28 items-center justify-center rounded-lg border border-dashed p-5">
                                     <div className="grid justify-items-center gap-2 text-center">
                                         <Upload className="text-muted-foreground size-6" />
                                         <p className="text-muted-foreground text-sm">
-                                            Klik untuk memilih foto pelanggan.
+                                            Nhấn để chọn ảnh khách hàng.
                                         </p>
                                     </div>
                                     <input
@@ -233,7 +235,7 @@ export default function TestimonialForm({
                                         max="100"
                                     />
                                     <p className="text-muted-foreground text-xs">
-                                        Mengunggah {progress.percentage}%
+                                        Đang tải lên… {progress.percentage}%
                                     </p>
                                 </div>
                             )}
@@ -243,13 +245,13 @@ export default function TestimonialForm({
                     <div className="flex items-center gap-3">
                         <Button disabled={processing}>
                             {processing
-                                ? 'Menyimpan...'
+                                ? 'Đang lưu…'
                                 : testimonial
-                                  ? 'Simpan perubahan'
-                                  : 'Buat testimonial'}
+                                  ? 'Lưu thay đổi'
+                                  : 'Tạo đánh giá'}
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={index()}>Batal</Link>
+                            <Link href={index()}>Hủy</Link>
                         </Button>
                     </div>
                 </>

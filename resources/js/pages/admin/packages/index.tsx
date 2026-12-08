@@ -20,13 +20,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { PackageData } from '@/pages/admin/packages/package-form';
+import { formatCurrency } from '@/lib/format';
 import { create, edit, index } from '@/routes/admin/packages';
-
-const rupiahFormatter = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-});
 
 export default function PackagesIndex({
     packages,
@@ -36,7 +31,11 @@ export default function PackagesIndex({
     const { auth } = usePage().props;
 
     function deletePackage(packageData: PackageData) {
-        if (!window.confirm(`Hapus package "${packageData.title}"?`)) {
+        if (
+            !window.confirm(
+                `Bạn có chắc muốn xóa tour "${packageData.title}"? Thao tác này không thể hoàn tác.`,
+            )
+        ) {
             return;
         }
 
@@ -45,19 +44,19 @@ export default function PackagesIndex({
 
     return (
         <>
-            <Head title="Packages" />
+            <Head title="Quản lý tour" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Packages"
-                        description="Kelola paket wisata, harga, cover, gallery, dan status publikasi."
+                        title="Quản lý tour"
+                        description="Quản lý tour du lịch, giá, ảnh đại diện, album ảnh và trạng thái hiển thị."
                     />
                     {auth.permissions.createPackages && (
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                Buat package
+                                Thêm mới
                             </Link>
                         </Button>
                     )}
@@ -72,11 +71,11 @@ export default function PackagesIndex({
                                 </div>
                                 <div className="grid gap-1">
                                     <h2 className="font-semibold">
-                                        Belum ada package
+                                        Chưa có tour nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Tambahkan paket wisata pertama untuk
-                                        mulai ditawarkan.
+                                        Hãy thêm tour du lịch đầu tiên để bắt
+                                        đầu giới thiệu tới khách hàng.
                                     </p>
                                 </div>
                             </div>
@@ -97,7 +96,7 @@ export default function PackagesIndex({
                                                 packageData.cover_thumb_url ||
                                                 packageData.cover_url
                                             }
-                                            alt={`Cover ${packageData.title}`}
+                                            alt={`Ảnh đại diện ${packageData.title}`}
                                             className="size-full object-cover"
                                         />
                                     ) : (
@@ -116,13 +115,13 @@ export default function PackagesIndex({
                                                 }
                                             >
                                                 {packageData.is_active
-                                                    ? 'Aktif'
-                                                    : 'Nonaktif'}
+                                                    ? 'Đang hiển thị'
+                                                    : 'Đã ẩn'}
                                             </Badge>
                                             {packageData.is_featured && (
                                                 <Badge variant="outline">
                                                     <Star className="fill-current" />
-                                                    Unggulan
+                                                    Nổi bật
                                                 </Badge>
                                             )}
                                         </div>
@@ -136,13 +135,11 @@ export default function PackagesIndex({
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 <Clock3 className="size-4" />
-                                                {packageData.duration_days} hari
+                                                {packageData.duration_days} ngày
                                             </span>
                                         </div>
                                         <p className="text-lg font-semibold">
-                                            {rupiahFormatter.format(
-                                                Number(packageData.price),
-                                            )}
+                                            {formatCurrency(packageData.price)}
                                         </p>
                                     </div>
 
@@ -171,8 +168,8 @@ export default function PackagesIndex({
                                                         <Eye />
                                                     )}
                                                     {packageData.is_active
-                                                        ? 'Nonaktifkan'
-                                                        : 'Aktifkan'}
+                                                        ? 'Ẩn'
+                                                        : 'Hiển thị'}
                                                 </Button>
                                                 <Button
                                                     type="button"
@@ -198,8 +195,8 @@ export default function PackagesIndex({
                                                         }
                                                     />
                                                     {packageData.is_featured
-                                                        ? 'Biasa'
-                                                        : 'Unggulkan'}
+                                                        ? 'Bỏ nổi bật'
+                                                        : 'Đặt nổi bật'}
                                                 </Button>
                                                 <Button
                                                     size="icon"
@@ -210,7 +207,7 @@ export default function PackagesIndex({
                                                         href={edit(
                                                             packageData.id,
                                                         )}
-                                                        aria-label={`Edit ${packageData.title}`}
+                                                        aria-label={`Sửa ${packageData.title}`}
                                                     >
                                                         <Pencil />
                                                     </Link>
@@ -222,7 +219,7 @@ export default function PackagesIndex({
                                                 type="button"
                                                 size="icon"
                                                 variant="destructive"
-                                                aria-label={`Hapus ${packageData.title}`}
+                                                aria-label={`Xóa ${packageData.title}`}
                                                 onClick={() =>
                                                     deletePackage(packageData)
                                                 }
@@ -242,5 +239,5 @@ export default function PackagesIndex({
 }
 
 PackagesIndex.layout = {
-    breadcrumbs: [{ title: 'Packages', href: index() }],
+    breadcrumbs: [{ title: 'Quản lý tour', href: index() }],
 };

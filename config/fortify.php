@@ -143,7 +143,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Đăng ký tài khoản công khai đã bị tắt: tài khoản nhân viên do Admin tạo.
+        // Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
     ],

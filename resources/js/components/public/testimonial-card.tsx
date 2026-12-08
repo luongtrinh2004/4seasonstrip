@@ -26,7 +26,7 @@ export default function TestimonialCard({
                 {testimonial.avatar_url ? (
                     <img
                         src={testimonial.avatar_url}
-                        alt={`Foto ${testimonial.name}`}
+                        alt={`Ảnh của ${testimonial.name}`}
                         loading="lazy"
                         className="size-12 rounded-full object-cover"
                     />
@@ -44,7 +44,7 @@ export default function TestimonialCard({
                     </p>
                     <div
                         className="flex gap-0.5"
-                        aria-label={`Rating ${testimonial.rating} dari 5 bintang`}
+                        aria-label={`Đánh giá ${testimonial.rating} trên 5 sao`}
                     >
                         {Array.from({ length: 5 }, (_, index) => (
                             <Star
