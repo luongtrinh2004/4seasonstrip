@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 #
 # Lệnh deploy trên server (cài tại /usr/local/bin/4seasonstrip-deploy).
-# GitHub Actions gọi lệnh này qua SSH; cũng có thể chạy tay bằng root.
+#
+# GitHub Actions gọi qua SSH:  ssh root@vps "deploy <commit-sha>" < build.tgz
+#   - <commit-sha> phải thuộc nhánh main.
+#   - build.tgz là thư mục public/build đã build sẵn (gửi qua stdin).
+# Chạy tay bằng root:  4seasonstrip-deploy   (lấy main mới nhất, build trên server)
 #
 set -euo pipefail
 
@@ -10,7 +14,40 @@ APP_DIR="${APP_DIR:-/var/www/4seasonstrip}"
 exec 9>/var/lock/4seasonstrip-deploy.lock
 flock -n 9 || { echo "Đang có một lần deploy khác chạy." >&2; exit 1; }
 
+TARGET="origin/main"
+if [ -n "${SSH_ORIGINAL_COMMAND:-}" ]; then
+    read -r -a REQUEST <<< "$SSH_ORIGINAL_COMMAND"
+    if [ "${REQUEST[0]:-}" != "deploy" ]; then
+        echo "Chỉ cho phép lệnh: deploy <commit-sha>" >&2
+        exit 2
+    fi
+    TARGET="${REQUEST[1]:-origin/main}"
+elif [ -n "${1:-}" ]; then
+    TARGET="$1"
+fi
+
+if [ "$TARGET" != "origin/main" ] && ! [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "Commit không hợp lệ: $TARGET" >&2
+    exit 2
+fi
+
+BUILD_TGZ=""
+if [ ! -t 0 ]; then
+    BUILD_TGZ="$(mktemp /tmp/4seasonstrip-build.XXXXXX)"
+    cat > "$BUILD_TGZ"
+    if [ ! -s "$BUILD_TGZ" ]; then
+        rm -f "$BUILD_TGZ"
+        BUILD_TGZ=""
+    fi
+fi
+
 cd "$APP_DIR"
 git fetch --quiet origin main
-git reset --hard origin/main
-exec bash deploy/deploy.sh
+if ! git merge-base --is-ancestor "$TARGET" origin/main; then
+    echo "Commit $TARGET không thuộc nhánh main." >&2
+    exit 2
+fi
+git reset --hard --quiet "$TARGET"
+echo "==> Code: $(git log --oneline -1)"
+
+BUILD_TGZ="$BUILD_TGZ" exec bash deploy/deploy.sh

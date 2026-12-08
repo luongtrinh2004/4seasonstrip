@@ -3,9 +3,11 @@ name: deploy
 # Tự deploy lên VPS khi workflow "tests" chạy thành công trên nhánh main.
 # Có thể chạy tay: Actions → deploy → Run workflow.
 #
+# Giao diện được build ở đây rồi gửi lên server (server không chạy npm để tiết kiệm RAM).
+#
 # Secrets cần có (Settings → Secrets and variables → Actions):
 #   VPS_HOST         IP của VPS
-#   VPS_SSH_KEY      private key deploy (chỉ chạy được lệnh deploy trên server)
+#   VPS_SSH_KEY      private key deploy (trên server chỉ chạy được lệnh deploy)
 #   VPS_KNOWN_HOSTS  dòng host key của VPS (ssh-keyscan)
 
 on:
@@ -22,6 +24,9 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  SITE_URL: https://minhchau.phenicar.site
+
 jobs:
   deploy:
     if: >-
@@ -31,11 +36,41 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build giao diện
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci --no-audit --no-fund
+          npm run build
+          tar -czf "$RUNNER_TEMP/build.tgz" -C public/build .
+          ls -lh "$RUNNER_TEMP/build.tgz"
+
       - name: Deploy qua SSH
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
             echo "::error::Chưa cấu hình secrets VPS_HOST / VPS_SSH_KEY / VPS_KNOWN_HOSTS."
@@ -46,9 +81,10 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            -o ServerAliveInterval=30 "root@${VPS_HOST}" deploy
+            -o ServerAliveInterval=30 "root@${VPS_HOST}" "deploy ${DEPLOY_SHA}" < "$RUNNER_TEMP/build.tgz"
 
       - name: Kiểm tra website
         run: |
           curl -fsS -o /dev/null --retry 5 --retry-delay 5 --retry-all-errors \
-            -w "Trang chủ: HTTP %{http_code}\n" https://minhchau.phenicar.site/
+            -w "Trang chủ: HTTP %{http_code}\n" "$SITE_URL/"
+          curl -fsS -o /dev/null -w "Trang đăng nhập: HTTP %{http_code}\n" "$SITE_URL/login"

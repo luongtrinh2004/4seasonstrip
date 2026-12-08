@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 #
-# Cài đặt server lần đầu cho 4SEASONS TRIPS (Ubuntu 22.04/24.04, chạy bằng root).
+# Cài đặt 4SEASONS TRIPS lần đầu trên VPS Ubuntu 22.04/24.04 (chạy bằng root).
 # Chạy lại nhiều lần được: bước nào đã xong sẽ bỏ qua.
+#
+# Thiết kế cho server dùng chung, ít RAM:
+#   - Database SQLite (không chạy thêm dịch vụ database).
+#   - PHP-FPM chế độ ondemand (chỉ tạo tiến trình khi có request).
+#   - Giao diện được build sẵn trên GitHub Actions, server không chạy npm.
+#   - Chỉ THÊM site Nginx mới; không bật tường lửa, không sửa site khác.
 #
 #   DOMAIN=minhchau.phenicar.site DEPLOY_PUBKEY="ssh-ed25519 AAAA... github-actions-deploy" bash provision.sh
 #
@@ -9,28 +15,30 @@ set -euo pipefail
 
 DOMAIN="${DOMAIN:?Thiếu DOMAIN}"
 APP_DIR="${APP_DIR:-/var/www/4seasonstrip}"
+DATA_DIR="${DATA_DIR:-/var/lib/4seasonstrip}"
 REPO_URL="${REPO_URL:-https://github.com/luongtrinh2004/4seasonstrip.git}"
 PHP_VERSION="${PHP_VERSION:-8.4}"
-DB_NAME="${DB_NAME:-fortrip}"
-DB_USER="${DB_USER:-fortrip}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@gmail.com}"
 CREDENTIALS_FILE=/root/4seasonstrip-credentials.txt
+DB_FILE="${DATA_DIR}/database.sqlite"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/4seasonstrip}"
 
 export DEBIAN_FRONTEND=noninteractive
 export COMPOSER_ALLOW_SUPERUSER=1
 
 log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+artisan() { runuser -u www-data -- php "$APP_DIR/artisan" "$@"; }
 
-log "Cài gói hệ thống"
-apt-get update -q
-apt-get install -y -q software-properties-common curl git unzip ufw nginx supervisor mysql-server \
-    certbot python3-certbot-nginx jpegoptim optipng pngquant gifsicle webp openssl
-
+log "Cài PHP ${PHP_VERSION} và công cụ"
 if ! command -v "php${PHP_VERSION}" >/dev/null 2>&1; then
-    add-apt-repository -y ppa:ondrej/php
     apt-get update -q
+    apt-get install -y -q software-properties-common
+    add-apt-repository -y ppa:ondrej/php
 fi
-apt-get install -y -q "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-cli" "php${PHP_VERSION}-mysql" "php${PHP_VERSION}-gd" \
+apt-get update -q
+apt-get install -y -q --no-install-recommends git unzip sqlite3 jpegoptim optipng pngquant gifsicle webp \
+    supervisor certbot python3-certbot-nginx \
+    "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-cli" "php${PHP_VERSION}-sqlite3" "php${PHP_VERSION}-gd" \
     "php${PHP_VERSION}-intl" "php${PHP_VERSION}-zip" "php${PHP_VERSION}-mbstring" "php${PHP_VERSION}-xml" \
     "php${PHP_VERSION}-curl" "php${PHP_VERSION}-bcmath"
 
@@ -38,44 +46,23 @@ if ! command -v composer >/dev/null 2>&1; then
     curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 fi
 
-if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22 ]; then
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-    apt-get install -y -q nodejs
-fi
-
-log "Cấu hình PHP"
+log "Cấu hình PHP-FPM tiết kiệm RAM"
 cat > "/etc/php/${PHP_VERSION}/fpm/conf.d/99-4seasonstrip.ini" <<'EOF'
 upload_max_filesize = 10M
 post_max_size = 64M
 memory_limit = 256M
 date.timezone = Asia/Ho_Chi_Minh
+opcache.memory_consumption = 64
 EOF
+POOL="/etc/php/${PHP_VERSION}/fpm/pool.d/www.conf"
+sed -i -E \
+    -e 's/^;?pm = .*/pm = ondemand/' \
+    -e 's/^;?pm\.max_children = .*/pm.max_children = 6/' \
+    -e 's/^;?pm\.process_idle_timeout = .*/pm.process_idle_timeout = 20s/' \
+    -e 's/^;?pm\.max_requests = .*/pm.max_requests = 500/' \
+    "$POOL"
+systemctl enable --now "php${PHP_VERSION}-fpm" >/dev/null
 systemctl restart "php${PHP_VERSION}-fpm"
-
-if [ ! -f /swapfile ] && [ "$(free -m | awk '/^Mem:/{print $2}')" -lt 3000 ]; then
-    log "Tạo swap 2 GB"
-    fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-    echo '/swapfile none swap sw 0 0' >> /etc/fstab
-fi
-
-log "Tường lửa"
-ufw allow OpenSSH >/dev/null
-ufw allow 'Nginx Full' >/dev/null
-ufw --force enable >/dev/null
-
-log "Database"
-if ! mysql -e "USE \`${DB_NAME}\`" 2>/dev/null; then
-    DB_PASS="$(openssl rand -hex 16)"
-    mysql <<SQL
-CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
-ALTER USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
-GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost';
-FLUSH PRIVILEGES;
-SQL
-else
-    DB_PASS=""
-fi
 
 log "Source code"
 mkdir -p "$(dirname "$APP_DIR")"
@@ -83,11 +70,17 @@ if [ ! -d "$APP_DIR/.git" ]; then
     git clone "$REPO_URL" "$APP_DIR"
 fi
 cd "$APP_DIR"
+git config --global --add safe.directory "$APP_DIR" 2>/dev/null || true
 
+log "Database SQLite: ${DB_FILE}"
+install -d -o www-data -g www-data -m 750 "$DATA_DIR"
 FIRST_INSTALL=0
-if [ ! -f .env ]; then
+if [ ! -f "$DB_FILE" ]; then
     FIRST_INSTALL=1
-    [ -n "$DB_PASS" ] || { echo "Đã có database nhưng chưa có .env: tạo .env thủ công." >&2; exit 1; }
+    install -o www-data -g www-data -m 640 /dev/null "$DB_FILE"
+fi
+
+if [ ! -f .env ]; then
     cp .env.example .env
     set_env() {
         if grep -qE "^#? ?$1=" .env; then
@@ -101,52 +94,51 @@ if [ ! -f .env ]; then
     set_env APP_DEBUG false
     set_env APP_URL "https://${DOMAIN}"
     set_env LOG_LEVEL error
-    set_env DB_CONNECTION mysql
-    set_env DB_HOST 127.0.0.1
-    set_env DB_PORT 3306
-    set_env DB_DATABASE "$DB_NAME"
-    set_env DB_USERNAME "$DB_USER"
-    set_env DB_PASSWORD "$DB_PASS"
+    set_env DB_CONNECTION sqlite
+    set_env DB_DATABASE "$DB_FILE"
+    set_env DB_JOURNAL_MODE wal
+    set_env DB_BUSY_TIMEOUT 5000
+    set_env DB_SYNCHRONOUS normal
     set_env FILESYSTEM_DISK public
     set_env SESSION_SECURE_COOKIE true
-    chown root:www-data .env && chmod 640 .env
+    chown root:www-data .env
+    chmod 640 .env
 fi
 
 composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 if ! grep -qE '^APP_KEY=.+' .env; then
     php artisan key:generate --force
 fi
+chown -R www-data:www-data storage bootstrap/cache
 
 if [ "$FIRST_INSTALL" = 1 ]; then
-    php artisan migrate --seed --force
+    artisan migrate --seed --force
     ADMIN_PASS="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)"
-    ADMIN_PASS="$ADMIN_PASS" ADMIN_EMAIL="$ADMIN_EMAIL" php artisan tinker --execute '
+    runuser -u www-data -- env HOME=/tmp ADMIN_PASS="$ADMIN_PASS" ADMIN_EMAIL="$ADMIN_EMAIL" php artisan tinker --execute '
         App\Models\User::whereIn("email", ["admin@travel.com", "staff@travel.com"])->delete();
         App\Models\User::where("email", getenv("ADMIN_EMAIL"))->firstOrFail()
             ->forceFill(["password" => Illuminate\Support\Facades\Hash::make(getenv("ADMIN_PASS"))])->save();'
     {
         echo "4SEASONS TRIPS – $(date '+%F %T')"
         echo "Admin: ${ADMIN_EMAIL} / ${ADMIN_PASS}"
-        echo "MySQL: ${DB_USER} / ${DB_PASS} (database ${DB_NAME})"
     } > "$CREDENTIALS_FILE"
     chmod 600 "$CREDENTIALS_FILE"
 else
-    php artisan migrate --force
+    artisan migrate --force
 fi
 
-php artisan storage:link 2>/dev/null || true
-npm ci --no-audit --no-fund
-npm run build
-php artisan optimize
-chown -R www-data:www-data storage bootstrap/cache
+[ -L public/storage ] || artisan storage:link
+artisan optimize
 
-log "Nginx"
-{
-    for ip in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do
-        echo "set_real_ip_from ${ip};"
-    done
-    echo "real_ip_header CF-Connecting-IP;"
-} > /etc/nginx/snippets/cloudflare-realip.conf
+log "Nginx (chỉ thêm site mới)"
+if [ ! -f /etc/nginx/snippets/cloudflare-realip.conf ]; then
+    {
+        for ip in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do
+            echo "set_real_ip_from ${ip};"
+        done
+        echo "real_ip_header CF-Connecting-IP;"
+    } > /etc/nginx/snippets/cloudflare-realip.conf
+fi
 
 if [ ! -f /etc/nginx/sites-available/4seasonstrip ]; then
     cat > /etc/nginx/sites-available/4seasonstrip <<EOF
@@ -165,8 +157,14 @@ server {
         try_files \$uri \$uri/ /index.php?\$query_string;
     }
 
+    location /build/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files \$uri =404;
+    }
+
     location = /favicon.ico { access_log off; log_not_found off; }
-    location = /robots.txt  { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; try_files \$uri /index.php?\$query_string; }
 
     error_page 404 /index.php;
 
@@ -184,21 +182,21 @@ server {
 EOF
 fi
 ln -sf /etc/nginx/sites-available/4seasonstrip /etc/nginx/sites-enabled/4seasonstrip
-rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx
 
 log "Queue worker"
 cat > /etc/supervisor/conf.d/4seasonstrip-queue.conf <<EOF
 [program:4seasonstrip-queue]
-command=php ${APP_DIR}/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+command=php ${APP_DIR}/artisan queue:work --sleep=3 --tries=3 --max-time=3600 --memory=128
 user=www-data
 autostart=true
 autorestart=true
-stopwaitsecs=3600
+stopwaitsecs=600
 redirect_stderr=true
 stdout_logfile=${APP_DIR}/storage/logs/queue.log
 EOF
+systemctl enable --now supervisor >/dev/null
 supervisorctl reread >/dev/null
 supervisorctl update >/dev/null
 
@@ -213,10 +211,11 @@ if [ -n "${DEPLOY_PUBKEY:-}" ]; then
     fi
 fi
 
-log "Sao lưu database hằng ngày (02:00, giữ 14 bản)"
-mkdir -p /root/backups
+log "Sao lưu database + ảnh hằng ngày (02:00, giữ 14 bản) vào ${BACKUP_DIR}"
+# Chạy bằng www-data: SQLite WAL tạo file -wal/-shm, nếu root tạo thì web sẽ không ghi được.
+install -d -o www-data -g www-data -m 700 "$BACKUP_DIR"
 cat > /etc/cron.d/4seasonstrip-backup <<EOF
-0 2 * * * root mysqldump --single-transaction ${DB_NAME} | gzip > /root/backups/${DB_NAME}-\$(date +\%F).sql.gz && find /root/backups -name '${DB_NAME}-*.sql.gz' -mtime +14 -delete
+0 2 * * * www-data sqlite3 ${DB_FILE} ".backup ${BACKUP_DIR}/db-\$(date +\%F).sqlite" && gzip -f ${BACKUP_DIR}/db-\$(date +\%F).sqlite && tar -czf ${BACKUP_DIR}/media-\$(date +\%F).tgz -C ${APP_DIR}/storage/app public && find ${BACKUP_DIR} -type f -mtime +14 -delete
 EOF
 
 log "Xong. Thông tin đăng nhập: ${CREDENTIALS_FILE}"
