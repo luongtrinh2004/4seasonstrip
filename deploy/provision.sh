@@ -113,6 +113,11 @@ chown -R www-data:www-data storage bootstrap/cache
 
 if [ "$FIRST_INSTALL" = 1 ]; then
     artisan migrate --seed --force
+else
+    artisan migrate --force
+fi
+
+if [ ! -f "$CREDENTIALS_FILE" ]; then
     ADMIN_PASS="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)"
     runuser -u www-data -- env HOME=/tmp ADMIN_PASS="$ADMIN_PASS" ADMIN_EMAIL="$ADMIN_EMAIL" php artisan tinker --execute '
         App\Models\User::whereIn("email", ["admin@travel.com", "staff@travel.com"])->delete();
@@ -123,11 +128,9 @@ if [ "$FIRST_INSTALL" = 1 ]; then
         echo "Admin: ${ADMIN_EMAIL} / ${ADMIN_PASS}"
     } > "$CREDENTIALS_FILE"
     chmod 600 "$CREDENTIALS_FILE"
-else
-    artisan migrate --force
 fi
 
-[ -L public/storage ] || artisan storage:link
+[ -L public/storage ] || php artisan storage:link
 artisan optimize
 
 log "Nginx (chỉ thêm site mới)"
@@ -197,6 +200,7 @@ redirect_stderr=true
 stdout_logfile=${APP_DIR}/storage/logs/queue.log
 EOF
 systemctl enable --now supervisor >/dev/null
+for _ in $(seq 1 15); do [ -S /var/run/supervisor.sock ] && break; sleep 1; done
 supervisorctl reread >/dev/null
 supervisorctl update >/dev/null
 
