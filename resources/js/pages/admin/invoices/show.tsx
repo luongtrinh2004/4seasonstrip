@@ -103,11 +103,11 @@ export default function ShowInvoice({ invoice }: { invoice: InvoiceData }) {
                                 {invoice.booking.package.destination}
                             </p>
                             <p>
-                                Ngày khởi hành:{' '}
+                                Ngày nhận phòng:{' '}
                                 {formatDate(invoice.booking.departure_date)}
                             </p>
                             <p>
-                                {invoice.booking.participant_count} khách ×{' '}
+                                {invoice.booking.participant_count} đêm ×{' '}
                                 {formatCurrency(
                                     Number(invoice.booking.package.price),
                                 )}

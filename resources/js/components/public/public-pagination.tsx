@@ -17,7 +17,7 @@ export default function PublicPagination({ links }: Props) {
 
     return (
         <nav
-            aria-label="Phân trang danh sách tour"
+            aria-label="Phân trang danh sách khách sạn"
             className="flex flex-wrap items-center justify-center gap-2"
         >
             <PaginationArrow

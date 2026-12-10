@@ -114,7 +114,7 @@ export default function BannerForm({ banner }: { banner?: BannerData }) {
                                         id="button_text"
                                         name="button_text"
                                         defaultValue={banner?.button_text ?? ''}
-                                        placeholder="Xem tour"
+                                        placeholder="Xem khách sạn"
                                     />
                                     <InputError message={errors.button_text} />
                                 </div>

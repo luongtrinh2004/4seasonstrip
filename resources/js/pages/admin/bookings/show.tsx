@@ -99,7 +99,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                             </p>
                             <p className="flex items-center gap-2">
                                 <Users className="text-muted-foreground size-4" />
-                                {booking.participant_count} khách
+                                {booking.participant_count} đêm
                             </p>
                         </CardContent>
                     </Card>
@@ -112,7 +112,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                     <CardContent className="grid gap-2">
                         <div className="flex justify-between gap-4 text-sm">
                             <span className="text-muted-foreground">
-                                Giá mỗi khách
+                                Giá mỗi đêm
                             </span>
                             <span>
                                 {formatCurrency(Number(booking.package.price))}
@@ -120,7 +120,7 @@ export default function ShowBooking({ booking }: { booking: BookingData }) {
                         </div>
                         <div className="flex justify-between gap-4 text-sm">
                             <span className="text-muted-foreground">
-                                Số khách
+                                Số đêm
                             </span>
                             <span>{booking.participant_count}</span>
                         </div>

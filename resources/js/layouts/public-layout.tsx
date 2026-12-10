@@ -22,7 +22,7 @@ type PublicPageProps = {
 
 const navigation = [
     { label: 'Trang chủ', href: home.url() },
-    { label: 'Tour du lịch', href: packageIndex.url() },
+    { label: 'Khách sạn', href: packageIndex.url() },
     { label: 'Giới thiệu', href: about.url() },
     { label: 'Đánh giá', href: `${home.url()}#testimonials` },
     { label: 'Liên hệ', href: contact.url() },

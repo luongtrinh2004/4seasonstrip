@@ -231,14 +231,14 @@ export default function SiteSettings({ settings }: Props) {
                                         Tiêu đề các khu vực trang chủ
                                     </CardTitle>
                                     <CardDescription>
-                                        Thiết lập nội dung cho khu vực tour nổi
-                                        bật và đánh giá khách hàng.
+                                        Thiết lập nội dung cho khu vực khách sạn
+                                        nổi bật và đánh giá khách hàng.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="grid gap-5 md:grid-cols-2">
                                     <Field
                                         id="home_packages_title"
-                                        label="Tiêu đề tour nổi bật"
+                                        label="Tiêu đề khách sạn nổi bật"
                                         error={errors.home_packages_title}
                                     >
                                         <Input
@@ -268,7 +268,7 @@ export default function SiteSettings({ settings }: Props) {
 
                                     <Field
                                         id="home_packages_subtitle"
-                                        label="Mô tả tour nổi bật"
+                                        label="Mô tả khách sạn nổi bật"
                                         error={errors.home_packages_subtitle}
                                     >
                                         <Textarea

@@ -7,7 +7,7 @@ const messages: Record<number, { title: string; description: string }> = {
     },
     404: {
         title: 'Không tìm thấy trang',
-        description: 'Trang hoặc tour bạn đang tìm không còn tồn tại.',
+        description: 'Trang hoặc khách sạn bạn đang tìm không còn tồn tại.',
     },
     419: {
         title: 'Phiên làm việc đã hết hạn',

@@ -41,7 +41,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                         </Link>
                         <span aria-hidden="true">/</span>
                         <span aria-current="page" className="text-white">
-                            Tour du lịch
+                            Khách sạn
                         </span>
                     </nav>
 
@@ -51,11 +51,11 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                             Hành trình chọn lọc
                         </div>
                         <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                            Tìm tour du lịch phù hợp với bạn
+                            Tìm khách sạn phù hợp với bạn
                         </h1>
                         <p className="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                            Khám phá những điểm đến hấp dẫn với lịch trình được
-                            thiết kế chu đáo cho chuyến đi thoải mái và đáng nhớ
+                            Khám phá những khách sạn chọn lọc với dịch vụ được
+                            chuẩn bị chu đáo cho kỳ nghỉ thoải mái và đáng nhớ
                             cùng {site.company_name}.
                         </p>
                     </div>
@@ -69,7 +69,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="grid gap-2">
                                     <p className="text-sm font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                                        Danh sách tour
+                                        Danh sách khách sạn
                                     </p>
                                     <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
                                         Lên kế hoạch cho chuyến đi tiếp theo
@@ -77,7 +77,7 @@ export default function PackageIndex({ site, seo, packages }: Props) {
                                 </div>
                                 <p className="text-sm text-slate-500">
                                     Hiển thị {packages.from}–{packages.to} trên
-                                    tổng số {packages.total} tour
+                                    tổng số {packages.total} khách sạn
                                 </p>
                             </div>
 
@@ -117,11 +117,11 @@ function EmptyState({ zaloUrl }: { zaloUrl: string | null }) {
             </span>
             <div className="grid gap-3">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-                    Các tour đang được chuẩn bị
+                    Các khách sạn đang được chuẩn bị
                 </h2>
                 <p className="leading-7 text-slate-600">
-                    Hiện chưa có tour nào. Hãy liên hệ với chúng tôi để được tư
-                    vấn hành trình theo mong muốn của bạn.
+                    Hiện chưa có khách sạn nào. Hãy liên hệ với chúng tôi để
+                    được tư vấn hành trình theo mong muốn của bạn.
                 </p>
             </div>
             {zaloUrl && (

@@ -84,13 +84,13 @@
 
     <table class="items">
         <thead>
-            <tr><th>Chi tiết tour</th><th class="number">Giá</th><th class="number">Số khách</th><th class="number">Thành tiền</th></tr>
+            <tr><th>Chi tiết khách sạn</th><th class="number">Giá</th><th class="number">Số đêm</th><th class="number">Thành tiền</th></tr>
         </thead>
         <tbody>
             <tr>
                 <td>
                     <strong>{{ $invoice->booking->package->title }}</strong><br>
-                    <span class="muted">{{ $invoice->booking->package->destination }} - khởi hành {{ $invoice->booking->departure_date->format('d/m/Y') }}</span>
+                    <span class="muted">{{ $invoice->booking->package->destination }} - nhận phòng {{ $invoice->booking->departure_date->format('d/m/Y') }}</span>
                 </td>
                 <td class="number">{{ $money($invoice->booking->package->price) }}</td>
                 <td class="number">{{ $invoice->booking->participant_count }}</td>

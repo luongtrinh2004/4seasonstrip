@@ -20,7 +20,7 @@ export default function HeroCarousel({
                   id: 0,
                   title: fallbackTitle,
                   subtitle: fallbackSubtitle,
-                  button_text: 'Xem tour nổi bật',
+                  button_text: 'Xem khách sạn nổi bật',
                   button_url: '#packages',
                   image_url: '',
               },

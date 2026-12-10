@@ -44,12 +44,12 @@ class StorePublicBookingRequest extends FormRequest
             'email.email' => 'Địa chỉ email không hợp lệ.',
             'email.max' => 'Email tối đa 255 ký tự.',
             'address.max' => 'Địa chỉ tối đa 1000 ký tự.',
-            'departure_date.date_format' => 'Ngày khởi hành không hợp lệ.',
-            'departure_date.after_or_equal' => 'Ngày khởi hành không được trước ngày hôm nay.',
-            'participant_count.integer' => 'Số khách phải là số nguyên.',
-            'participant_count.min' => 'Số khách tối thiểu là 1 khách.',
-            'participant_count.max' => 'Số khách tối đa là 50 khách.',
-            'submission_token.uuid' => 'Biểu mẫu đặt tour không hợp lệ. Vui lòng tải lại trang và thử lại.',
+            'departure_date.date_format' => 'Ngày nhận phòng không hợp lệ.',
+            'departure_date.after_or_equal' => 'Ngày nhận phòng không được trước ngày hôm nay.',
+            'participant_count.integer' => 'Số đêm phải là số nguyên.',
+            'participant_count.min' => 'Số đêm tối thiểu là 1 đêm.',
+            'participant_count.max' => 'Số đêm tối đa là 50 đêm.',
+            'submission_token.uuid' => 'Biểu mẫu đặt phòng không hợp lệ. Vui lòng tải lại trang và thử lại.',
         ];
     }
 
@@ -58,8 +58,8 @@ class StorePublicBookingRequest extends FormRequest
     {
         return [
             'name' => 'họ và tên', 'phone' => 'số điện thoại', 'email' => 'email',
-            'address' => 'địa chỉ', 'departure_date' => 'ngày khởi hành',
-            'participant_count' => 'số khách', 'submission_token' => 'mã biểu mẫu',
+            'address' => 'địa chỉ', 'departure_date' => 'ngày nhận phòng',
+            'participant_count' => 'số đêm', 'submission_token' => 'mã biểu mẫu',
         ];
     }
 }

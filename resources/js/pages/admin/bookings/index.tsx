@@ -41,7 +41,7 @@ export default function BookingsIndex({
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
                         title="Booking"
-                        description="Theo dõi booking, tổng tiền, ngày khởi hành và trạng thái."
+                        description="Theo dõi booking, tổng tiền, ngày nhận phòng và trạng thái."
                     />
                     {auth.permissions.createBookings && (
                         <Button asChild>
@@ -66,7 +66,7 @@ export default function BookingsIndex({
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
                                         Tạo booking đầu tiên từ dữ liệu khách
-                                        hàng và tour.
+                                        hàng và khách sạn.
                                     </p>
                                 </div>
                             </div>
@@ -94,7 +94,7 @@ export default function BookingsIndex({
                                     <div className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm">
                                         <div>
                                             <p className="text-muted-foreground text-xs">
-                                                Ngày khởi hành
+                                                Ngày nhận phòng
                                             </p>
                                             <p className="font-medium">
                                                 {formatDate(
@@ -104,7 +104,7 @@ export default function BookingsIndex({
                                         </div>
                                         <div>
                                             <p className="text-muted-foreground text-xs">
-                                                Số khách
+                                                Số đêm
                                             </p>
                                             <p className="flex items-center gap-1 font-medium">
                                                 <Users className="size-4" />

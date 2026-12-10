@@ -88,8 +88,8 @@ export default function BookingForm({
                         <CardHeader>
                             <CardTitle>Thông tin booking</CardTitle>
                             <CardDescription>
-                                Chọn khách hàng, tour, ngày khởi hành và số
-                                khách. Tổng tiền do hệ thống tính.
+                                Chọn khách hàng, khách sạn, ngày nhận phòng và
+                                số đêm. Tổng tiền do hệ thống tính.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
@@ -125,7 +125,9 @@ export default function BookingForm({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="package_id">Tour</Label>
+                                    <Label htmlFor="package_id">
+                                        Khách sạn
+                                    </Label>
                                     <select
                                         id="package_id"
                                         name="package_id"
@@ -137,7 +139,7 @@ export default function BookingForm({
                                         required
                                     >
                                         <option value="" disabled>
-                                            Chọn tour
+                                            Chọn khách sạn
                                         </option>
                                         {packages.map((packageData) => (
                                             <option
@@ -156,7 +158,7 @@ export default function BookingForm({
                             <div className="grid gap-5 md:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="departure_date">
-                                        Ngày khởi hành
+                                        Ngày nhận phòng
                                     </Label>
                                     <Input
                                         id="departure_date"
@@ -176,7 +178,7 @@ export default function BookingForm({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="participant_count">
-                                        Số khách
+                                        Số đêm
                                     </Label>
                                     <Input
                                         id="participant_count"
@@ -209,7 +211,7 @@ export default function BookingForm({
                                     {formatCurrency(
                                         Number(selectedPackage?.price ?? 0),
                                     )}{' '}
-                                    × {participantCount} khách
+                                    × {participantCount} đêm
                                 </p>
                             </div>
                         </CardContent>

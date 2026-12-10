@@ -99,17 +99,17 @@ test('invalid booking input saves neither customer nor booking', function (strin
     'email length' => ['email', str_repeat('a', 245).'@example.com', 'Email tối đa 255 ký tự.'],
     'address array' => ['address', ['bad'], 'Địa chỉ phải là chuỗi ký tự.'],
     'address length' => ['address', str_repeat('a', 1001), 'Địa chỉ tối đa 1000 ký tự.'],
-    'date required' => ['departure_date', '', 'Vui lòng nhập ngày khởi hành.'],
-    'date format' => ['departure_date', 'next Monday', 'Ngày khởi hành không hợp lệ.'],
-    'date impossible' => ['departure_date', '2027-02-30', 'Ngày khởi hành không hợp lệ.'],
-    'past date' => ['departure_date', '2000-01-01', 'Ngày khởi hành không được trước ngày hôm nay.'],
-    'count required' => ['participant_count', '', 'Vui lòng nhập số khách.'],
-    'count zero' => ['participant_count', 0, 'Số khách tối thiểu là 1 khách.'],
-    'count negative' => ['participant_count', -1, 'Số khách tối thiểu là 1 khách.'],
-    'count too high' => ['participant_count', 51, 'Số khách tối đa là 50 khách.'],
-    'count fractional' => ['participant_count', 1.5, 'Số khách phải là số nguyên.'],
+    'date required' => ['departure_date', '', 'Vui lòng nhập ngày nhận phòng.'],
+    'date format' => ['departure_date', 'next Monday', 'Ngày nhận phòng không hợp lệ.'],
+    'date impossible' => ['departure_date', '2027-02-30', 'Ngày nhận phòng không hợp lệ.'],
+    'past date' => ['departure_date', '2000-01-01', 'Ngày nhận phòng không được trước ngày hôm nay.'],
+    'count required' => ['participant_count', '', 'Vui lòng nhập số đêm.'],
+    'count zero' => ['participant_count', 0, 'Số đêm tối thiểu là 1 đêm.'],
+    'count negative' => ['participant_count', -1, 'Số đêm tối thiểu là 1 đêm.'],
+    'count too high' => ['participant_count', 51, 'Số đêm tối đa là 50 đêm.'],
+    'count fractional' => ['participant_count', 1.5, 'Số đêm phải là số nguyên.'],
     'token required' => ['submission_token', '', 'Vui lòng nhập mã biểu mẫu.'],
-    'token invalid' => ['submission_token', 'invalid', 'Biểu mẫu đặt tour không hợp lệ. Vui lòng tải lại trang và thử lại.'],
+    'token invalid' => ['submission_token', 'invalid', 'Biểu mẫu đặt phòng không hợp lệ. Vui lòng tải lại trang và thử lại.'],
 ]);
 
 test('inactive packages cannot receive bookings even after their page was opened', function () {
@@ -175,7 +175,7 @@ test('replaying a submission creates only one booking and returns a private succ
     $this->assertDatabaseCount('customers', 1);
     $this->get(route('packages.show', $package->slug))->assertInertia(fn (Assert $page) => $page
         ->hasFlash('toast.type', 'success')
-        ->hasFlash('toast.message', 'Đã nhận yêu cầu đặt tour. Chúng tôi sẽ liên hệ với bạn để xác nhận chỗ và lịch khởi hành.')
+        ->hasFlash('toast.message', 'Đã nhận yêu cầu đặt phòng. Chúng tôi sẽ liên hệ với bạn để xác nhận phòng và ngày nhận phòng.')
         ->missing('customer')->missing('invoice')->missing('booking.id'));
 });
 
@@ -208,7 +208,7 @@ test('totals exceeding database precision are rejected without partial writes', 
     $package = Package::factory()->create(['price' => '9999999999.99']);
 
     $this->post(route('packages.bookings.store', $package->slug), publicBookingPayload())
-        ->assertSessionHasErrors(['participant_count' => 'Tổng tiền vượt quá giới hạn cho phép của một booking. Vui lòng giảm số khách hoặc liên hệ với chúng tôi.']);
+        ->assertSessionHasErrors(['participant_count' => 'Tổng tiền vượt quá giới hạn cho phép của một booking. Vui lòng giảm số đêm hoặc liên hệ với chúng tôi.']);
 
     $this->assertDatabaseCount('bookings', 0);
     $this->assertDatabaseCount('customers', 0);
@@ -244,7 +244,7 @@ test('UTC today is rejected when it is already yesterday in the application time
     $package = Package::factory()->create();
 
     $this->post(route('packages.bookings.store', $package->slug), publicBookingPayload(['departure_date' => '2026-09-08']))
-        ->assertSessionHasErrors(['departure_date' => 'Ngày khởi hành không được trước ngày hôm nay.']);
+        ->assertSessionHasErrors(['departure_date' => 'Ngày nhận phòng không được trước ngày hôm nay.']);
 
     $this->assertDatabaseCount('bookings', 0);
     $this->assertDatabaseCount('customers', 0);

@@ -72,7 +72,7 @@ export default function PackageCard({
                         <Link
                             href={showPackage(travelPackage.slug)}
                             prefetch
-                            aria-label={`Xem chi tiết tour ${travelPackage.title}`}
+                            aria-label={`Xem chi tiết khách sạn ${travelPackage.title}`}
                             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                         >
                             Chi tiết
@@ -86,7 +86,7 @@ export default function PackageCard({
                                 href={consultationUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                aria-label={`Hỏi về tour ${travelPackage.title} qua Zalo`}
+                                aria-label={`Hỏi về khách sạn ${travelPackage.title} qua Zalo`}
                                 className="flex size-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition hover:bg-emerald-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                             >
                                 <MessageCircle

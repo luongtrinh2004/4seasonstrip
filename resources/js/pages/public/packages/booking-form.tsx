@@ -96,7 +96,7 @@ export default function PublicBookingForm({
                         : response.status === 419
                           ? 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang trước khi gửi lại.'
                           : response.status === 404
-                            ? 'Tour này hiện không còn mở bán. Vui lòng chọn tour khác.'
+                            ? 'Khách sạn này hiện không còn mở bán. Vui lòng chọn khách sạn khác.'
                             : 'Chưa thể xác nhận yêu cầu của bạn. Vui lòng gửi lại hoặc liên hệ với chúng tôi.',
                 );
                 return false;
@@ -121,11 +121,11 @@ export default function PublicBookingForm({
                     id="booking-heading"
                     className="text-2xl font-semibold text-slate-950"
                 >
-                    Đặt tour
+                    Đặt phòng
                 </h2>
                 <p className="text-sm leading-6 text-slate-600">
-                    Có thể khởi hành ngay từ hôm nay. Yêu cầu đặt tour sẽ được
-                    chúng tôi xác nhận chỗ trước khi chốt lịch.
+                    Có thể nhận phòng ngay từ hôm nay. Yêu cầu đặt phòng sẽ được
+                    chúng tôi xác nhận phòng trống trước khi chốt.
                 </p>
             </div>
             {success && (
@@ -133,8 +133,8 @@ export default function PublicBookingForm({
                     role="status"
                     className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800"
                 >
-                    Đã nhận yêu cầu đặt tour. Chúng tôi sẽ liên hệ với bạn để
-                    xác nhận chỗ và lịch khởi hành.
+                    Đã nhận yêu cầu đặt phòng. Chúng tôi sẽ liên hệ với bạn để
+                    xác nhận phòng và ngày nhận phòng.
                 </p>
             )}
             <form onSubmit={submit} className="grid gap-5">
@@ -154,7 +154,7 @@ export default function PublicBookingForm({
                     disabled={form.processing}
                     className="grid gap-5 disabled:opacity-70"
                 >
-                    <legend className="sr-only">Thông tin đặt tour</legend>
+                    <legend className="sr-only">Thông tin đặt phòng</legend>
                     {contactFields.map((field) => (
                         <div key={field.name} className="grid gap-2">
                             <Label htmlFor={`booking-${field.name}`}>
@@ -212,7 +212,9 @@ export default function PublicBookingForm({
                     </div>
                     <div className="grid gap-5 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="booking-date">Ngày khởi hành</Label>
+                            <Label htmlFor="booking-date">
+                                Ngày nhận phòng
+                            </Label>
                             <div className="relative">
                                 <Input
                                     ref={departureDateInput}
@@ -237,7 +239,7 @@ export default function PublicBookingForm({
                                     variant="ghost"
                                     size="icon"
                                     className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-slate-500 hover:text-emerald-700"
-                                    aria-label="Mở lịch chọn ngày khởi hành"
+                                    aria-label="Mở lịch chọn ngày nhận phòng"
                                     aria-controls="booking-date"
                                     onClick={() => {
                                         const input =
@@ -265,7 +267,7 @@ export default function PublicBookingForm({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="booking-participants">
-                                Số khách (1–{options.max_participants})
+                                Số đêm (1–{options.max_participants})
                             </Label>
                             <Input
                                 id="booking-participants"
@@ -302,7 +304,7 @@ export default function PublicBookingForm({
                     </p>
                     <p className="text-xs leading-6 text-slate-500">
                         Thông tin liên hệ của bạn chỉ được dùng để xử lý yêu cầu
-                        đặt tour và liên lạc về chuyến đi này. Chỗ chỉ được giữ
+                        đặt phòng và liên lạc về kỳ nghỉ này. Phòng chỉ được giữ
                         sau khi chúng tôi xác nhận.
                     </p>
                     <Button
@@ -310,7 +312,7 @@ export default function PublicBookingForm({
                         disabled={form.processing}
                         className="rounded-full bg-emerald-700 text-white hover:bg-emerald-800"
                     >
-                        {form.processing ? 'Đang gửi…' : 'Đặt tour'}
+                        {form.processing ? 'Đang gửi…' : 'Đặt phòng'}
                     </Button>
                 </fieldset>
             </form>

@@ -47,14 +47,14 @@ export default function About({
                             Lên kế hoạch cho chuyến đi của bạn
                         </h2>
                         <p className="leading-7 text-emerald-100">
-                            Chọn tour phù hợp hoặc trao đổi trực tiếp với đội
-                            ngũ tư vấn để có hành trình như ý.
+                            Chọn khách sạn phù hợp hoặc trao đổi trực tiếp với
+                            đội ngũ tư vấn để có hành trình như ý.
                         </p>
                         <Link
                             href={packages()}
                             className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
-                            Xem các tour du lịch{' '}
+                            Xem các khách sạn{' '}
                             <ArrowRight className="size-4" aria-hidden="true" />
                         </Link>
                         {site.zalo_url && (

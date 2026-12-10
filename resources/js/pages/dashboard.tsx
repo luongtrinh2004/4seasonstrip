@@ -124,7 +124,7 @@ export default function Dashboard({
                             <Button variant="outline" asChild>
                                 <Link href={createPackage()}>
                                     <MapPinned />
-                                    Thêm tour
+                                    Thêm khách sạn
                                 </Link>
                             </Button>
                         )}
@@ -267,16 +267,16 @@ export default function Dashboard({
                     <Card>
                         <CardHeader className="flex-row items-start justify-between gap-4">
                             <div className="grid gap-1.5">
-                                <CardTitle>Lịch khởi hành sắp tới</CardTitle>
+                                <CardTitle>Lịch nhận phòng sắp tới</CardTitle>
                                 <CardDescription>
-                                    Lịch khởi hành trong 30 ngày tới.
+                                    Lịch nhận phòng trong 30 ngày tới.
                                 </CardDescription>
                             </div>
                             <CalendarCheck2 className="text-primary size-5" />
                         </CardHeader>
                         <CardContent className="grid gap-3">
                             {upcomingDepartures.length === 0 ? (
-                                <EmptyMessage text="Chưa có lịch khởi hành nào trong 30 ngày tới." />
+                                <EmptyMessage text="Chưa có lịch nhận phòng nào trong 30 ngày tới." />
                             ) : (
                                 upcomingDepartures.map((booking) => (
                                     <Link
@@ -297,8 +297,7 @@ export default function Dashboard({
                                             </p>
                                             <p className="text-muted-foreground truncate text-xs">
                                                 {booking.customer.name} ·{' '}
-                                                {booking.participant_count}{' '}
-                                                khách
+                                                {booking.participant_count} đêm
                                             </p>
                                         </div>
                                         <StatusBadge status={booking.status} />
@@ -341,10 +340,10 @@ export default function Dashboard({
                                                 Khách hàng
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Tour
+                                                Khách sạn
                                             </th>
                                             <th className="px-4 py-3 font-medium">
-                                                Ngày khởi hành
+                                                Ngày nhận phòng
                                             </th>
                                             <th className="px-4 py-3 font-medium">
                                                 Trạng thái

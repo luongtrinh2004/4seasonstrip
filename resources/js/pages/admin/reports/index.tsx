@@ -250,10 +250,10 @@ export default function ReportsIndex({
                                                     Khách hàng
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Tour
+                                                    Khách sạn
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
-                                                    Ngày khởi hành
+                                                    Ngày nhận phòng
                                                 </th>
                                                 <th className="px-4 py-3 font-medium">
                                                     Trạng thái

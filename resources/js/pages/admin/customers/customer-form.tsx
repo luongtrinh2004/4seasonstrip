@@ -53,7 +53,7 @@ export default function CustomerForm({
                             <CardTitle>Thông tin khách hàng</CardTitle>
                             <CardDescription>
                                 Lưu thông tin và liên hệ của khách hàng để sử
-                                dụng khi đặt tour.
+                                dụng khi đặt phòng.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">

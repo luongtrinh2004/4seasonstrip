@@ -160,11 +160,11 @@ test('Website: khách gửi yêu cầu đặt tour (kiểm tra validate + lưu t
         .slice(0, 10);
     await form.locator('input[name="departure_date"]').fill(departure);
     await form.locator('input[name="participant_count"]').fill('2');
-    await form.getByRole('button', { name: 'Đặt tour' }).click();
+    await form.getByRole('button', { name: 'Đặt phòng' }).click();
     await expect(form.getByText(/Số điện thoại không hợp lệ/)).toBeVisible();
 
     await form.getByLabel(/Số điện thoại/).fill('+84 912 000 111');
-    await form.getByRole('button', { name: 'Đặt tour' }).click();
+    await form.getByRole('button', { name: 'Đặt phòng' }).click();
     await expectToast(page, /thành công|đã gửi|đã nhận/i);
     await shot(page, '06-dat-tour-thanh-cong');
 });

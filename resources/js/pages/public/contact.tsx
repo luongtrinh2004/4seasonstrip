@@ -29,8 +29,8 @@ export default function Contact({
                         Cùng lên kế hoạch cho chuyến đi của bạn
                     </h1>
                     <p className="max-w-2xl text-lg leading-8 text-slate-300">
-                        Liên hệ đội ngũ {site.company_name} để được tư vấn tour
-                        và hỗ trợ lên lịch trình.
+                        Liên hệ đội ngũ {site.company_name} để được tư vấn khách
+                        sạn và hỗ trợ lên lịch trình.
                     </p>
                 </div>
             </section>
@@ -137,9 +137,9 @@ export default function Contact({
                                 Tư vấn qua Zalo
                             </h2>
                             <p className="leading-7 text-emerald-100">
-                                Hỏi trực tiếp đội ngũ của chúng tôi về điểm đến,
-                                chi tiết tour hoặc mọi nhu cầu cho chuyến đi của
-                                bạn.
+                                Hỏi trực tiếp đội ngũ của chúng tôi về phòng
+                                nghỉ, chi tiết khách sạn hoặc mọi nhu cầu cho
+                                chuyến đi của bạn.
                             </p>
                             <a
                                 href={site.zalo_url}

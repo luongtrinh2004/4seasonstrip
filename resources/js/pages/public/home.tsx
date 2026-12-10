@@ -62,7 +62,10 @@ export default function Home({
                             align="left"
                         />
                         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                            <ValuePoint icon={Compass} title="Tour chọn lọc" />
+                            <ValuePoint
+                                icon={Compass}
+                                title="Khách sạn chọn lọc"
+                            />
                             <ValuePoint
                                 icon={ShieldCheck}
                                 title="Hành trình an tâm"
@@ -98,7 +101,7 @@ export default function Home({
             >
                 <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:px-10">
                     <SectionHeading
-                        eyebrow="Khám phá điểm đến"
+                        eyebrow="Khám phá khách sạn"
                         title={content.packages_title}
                         description={content.packages_subtitle}
                     />
@@ -130,7 +133,7 @@ export default function Home({
                             </span>
                             <div className="grid gap-2">
                                 <h3 className="font-semibold text-slate-900">
-                                    Các tour nổi bật đang được chuẩn bị
+                                    Các khách sạn nổi bật đang được chuẩn bị
                                 </h3>
                                 <p className="text-sm leading-6 text-slate-600">
                                     Liên hệ với chúng tôi để được gợi ý hành
@@ -236,7 +239,7 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
                 {primaryImage?.cover_url ? (
                     <img
                         src={primaryImage.cover_url}
-                        alt={`Điểm đến ${primaryImage.destination}`}
+                        alt={`Khách sạn ${primaryImage.title}`}
                         loading="lazy"
                         className="size-full object-cover"
                     />
@@ -251,7 +254,7 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
                     {secondaryImage?.cover_url ? (
                         <img
                             src={secondaryImage.cover_url}
-                            alt={`Điểm đến ${secondaryImage.destination}`}
+                            alt={`Khách sạn ${secondaryImage.title}`}
                             loading="lazy"
                             className="size-full object-cover"
                         />
@@ -267,7 +270,7 @@ function AboutVisual({ packages }: { packages: PublicPackage[] }) {
             </div>
             <div className="absolute top-8 right-0 rounded-2xl bg-white px-5 py-4 shadow-xl shadow-slate-900/10">
                 <p className="text-xs font-medium text-slate-500">
-                    Điểm đến nổi bật
+                    Khách sạn nổi bật
                 </p>
                 <p className="mt-1 font-semibold text-emerald-700">
                     Khám phá Việt Nam
