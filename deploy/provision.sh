@@ -94,6 +94,8 @@ if [ ! -f .env ]; then
     set_env APP_DEBUG false
     set_env APP_URL "https://${DOMAIN}"
     set_env LOG_LEVEL error
+    set_env LOG_STACK daily
+    set_env LOG_DAILY_DAYS 14
     set_env DB_CONNECTION sqlite
     set_env DB_DATABASE "$DB_FILE"
     set_env DB_JOURNAL_MODE wal
@@ -198,6 +200,8 @@ autorestart=true
 stopwaitsecs=600
 redirect_stderr=true
 stdout_logfile=${APP_DIR}/storage/logs/queue.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=3
 EOF
 systemctl enable --now supervisor >/dev/null
 for _ in $(seq 1 15); do [ -S /var/run/supervisor.sock ] && break; sleep 1; done

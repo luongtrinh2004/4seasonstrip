@@ -44,4 +44,10 @@ artisan optimize
 artisan up
 
 artisan queue:restart
+
+echo "==> Dọn dẹp"
+# Chỉ dọn file của ứng dụng này; KHÔNG dùng docker prune (server dùng chung với hệ thống khác).
+find /tmp -maxdepth 1 -name '4seasonstrip-build.*' -mmin +60 -delete 2>/dev/null || true
+rm -rf public/build.new public/build.old
+git gc --auto --quiet || true
 echo "==> Deploy xong: $(git log --oneline -1)"
