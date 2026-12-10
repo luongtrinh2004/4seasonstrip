@@ -4,7 +4,7 @@ import {
     Eye,
     EyeOff,
     ImageIcon,
-    MapPin,
+    StickyNote,
     Pencil,
     Plus,
     Star,
@@ -33,7 +33,7 @@ export default function PackagesIndex({
     function deletePackage(packageData: PackageData) {
         if (
             !window.confirm(
-                `Bạn có chắc muốn xóa tour "${packageData.title}"? Thao tác này không thể hoàn tác.`,
+                `Bạn có chắc muốn xóa khách sạn "${packageData.title}"? Thao tác này không thể hoàn tác.`,
             )
         ) {
             return;
@@ -44,13 +44,13 @@ export default function PackagesIndex({
 
     return (
         <>
-            <Head title="Quản lý tour" />
+            <Head title="Quản lý khách sạn" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <Heading
-                        title="Quản lý tour"
-                        description="Quản lý tour du lịch, giá, ảnh đại diện, album ảnh và trạng thái hiển thị."
+                        title="Quản lý khách sạn"
+                        description="Quản lý khách sạn, giá mỗi đêm, ảnh đại diện, album ảnh và trạng thái hiển thị."
                     />
                     {auth.permissions.createPackages && (
                         <Button asChild>
@@ -71,11 +71,11 @@ export default function PackagesIndex({
                                 </div>
                                 <div className="grid gap-1">
                                     <h2 className="font-semibold">
-                                        Chưa có tour nào
+                                        Chưa có khách sạn nào
                                     </h2>
                                     <p className="text-muted-foreground text-sm">
-                                        Hãy thêm tour du lịch đầu tiên để bắt
-                                        đầu giới thiệu tới khách hàng.
+                                        Hãy thêm khách sạn đầu tiên để bắt đầu
+                                        giới thiệu tới khách hàng.
                                     </p>
                                 </div>
                             </div>
@@ -130,7 +130,7 @@ export default function PackagesIndex({
                                         </h2>
                                         <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
                                             <span className="flex items-center gap-1">
-                                                <MapPin className="size-4" />
+                                                <StickyNote className="size-4" />
                                                 {packageData.destination}
                                             </span>
                                             <span className="flex items-center gap-1">
@@ -139,7 +139,8 @@ export default function PackagesIndex({
                                             </span>
                                         </div>
                                         <p className="text-lg font-semibold">
-                                            {formatCurrency(packageData.price)}
+                                            {formatCurrency(packageData.price)}{' '}
+                                            / đêm
                                         </p>
                                     </div>
 
@@ -239,5 +240,5 @@ export default function PackagesIndex({
 }
 
 PackagesIndex.layout = {
-    breadcrumbs: [{ title: 'Quản lý tour', href: index() }],
+    breadcrumbs: [{ title: 'Quản lý khách sạn', href: index() }],
 };

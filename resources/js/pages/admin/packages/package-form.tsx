@@ -129,10 +129,10 @@ export default function PackageForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Thông tin tour</CardTitle>
+                            <CardTitle>Thông tin khách sạn</CardTitle>
                             <CardDescription>
-                                Thông tin chính của tour du lịch sẽ giới thiệu
-                                tới khách hàng.
+                                Thông tin chính của khách sạn sẽ giới thiệu tới
+                                khách hàng.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5">
@@ -227,8 +227,8 @@ export default function PackageForm({
                             <div className="grid gap-4 md:grid-cols-2">
                                 <StatusControl
                                     id="is_active"
-                                    title="Hiển thị tour"
-                                    description="Tour đang hiển thị sẽ xuất hiện trên website và khách hàng có thể đặt tour."
+                                    title="Hiển thị khách sạn"
+                                    description="Khách sạn đang hiển thị sẽ xuất hiện trên website và khách hàng có thể đặt phòng."
                                     active={isActive}
                                     onToggle={() =>
                                         setIsActive((active) => !active)
@@ -236,8 +236,8 @@ export default function PackageForm({
                                 />
                                 <StatusControl
                                     id="is_featured"
-                                    title="Tour nổi bật"
-                                    description="Tour nổi bật được ưu tiên hiển thị trên trang chủ."
+                                    title="Khách sạn nổi bật"
+                                    description="Khách sạn nổi bật được ưu tiên hiển thị trên trang chủ."
                                     active={isFeatured}
                                     onToggle={() =>
                                         setIsFeatured((featured) => !featured)
@@ -261,7 +261,7 @@ export default function PackageForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Ảnh đại diện tour</CardTitle>
+                            <CardTitle>Ảnh đại diện khách sạn</CardTitle>
                             <CardDescription>
                                 Ảnh chính định dạng JPEG, PNG hoặc WebP, tối đa
                                 5 MB.
@@ -302,7 +302,7 @@ export default function PackageForm({
                                 {coverPreviewUrl ? (
                                     <img
                                         src={coverPreviewUrl}
-                                        alt="Xem trước ảnh đại diện tour"
+                                        alt="Xem trước ảnh đại diện khách sạn"
                                         className="size-full object-cover"
                                     />
                                 ) : (
@@ -412,7 +412,7 @@ export default function PackageForm({
                                 ? 'Đang lưu…'
                                 : packageData
                                   ? 'Lưu thay đổi'
-                                  : 'Tạo tour'}
+                                  : 'Tạo khách sạn'}
                         </Button>
                         <Button variant="outline" asChild>
                             <Link href={index()}>Hủy</Link>

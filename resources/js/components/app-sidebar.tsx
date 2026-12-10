@@ -53,7 +53,7 @@ export function AppSidebar() {
 
     if (auth.permissions.viewPackages) {
         mainNavItems.push({
-            title: 'Tour',
+            title: 'Khách sạn',
             href: packagesIndex(),
             icon: MapPinned,
         });
