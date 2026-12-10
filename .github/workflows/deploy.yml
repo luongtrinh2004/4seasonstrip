@@ -8,7 +8,7 @@ name: deploy
 # Secrets cần có (Settings → Secrets and variables → Actions):
 #   VPS_HOST         IP của VPS
 #   VPS_SSH_KEY      private key deploy (trên server chỉ chạy được lệnh deploy)
-#   VPS_KNOWN_HOSTS  dòng host key của VPS (ssh-keyscan)
+#   VPS_KNOWN_HOSTS  (tùy chọn) dòng host key của VPS; trống thì dùng VPS_HOST_KEY bên dưới
 
 on:
   workflow_run:
@@ -26,6 +26,8 @@ concurrency:
 
 env:
   SITE_URL: https://minhchau.phenicar.site
+  # Host key công khai của VPS (không chứa IP). Dùng khi secret VPS_KNOWN_HOSTS trống hoặc sai.
+  VPS_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL19dsvamL2TVYwVbSFW333gdBkje1fyJpG/7WoSVXL6
 
 jobs:
   deploy:
@@ -72,8 +74,8 @@ jobs:
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
-            echo "::error::Chưa cấu hình secrets VPS_HOST / VPS_SSH_KEY / VPS_KNOWN_HOSTS."
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::Chưa cấu hình secrets VPS_HOST / VPS_SSH_KEY."
             exit 1
           fi
           # Chuẩn hóa giá trị dán vào Secrets (khoảng trắng, xuống dòng, "root@", thiếu IP đầu dòng…).
@@ -81,8 +83,8 @@ jobs:
           HOST="${HOST#root@}"
           HOST_KEYS="$(printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' | grep -oE '(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa) [A-Za-z0-9+/=]+' || true)"
           if [ -z "$HOST_KEYS" ]; then
-            echo "::error::VPS_KNOWN_HOSTS không chứa host key hợp lệ (cần dạng: <IP> ssh-ed25519 AAAA...)."
-            exit 1
+            echo "VPS_KNOWN_HOSTS trống hoặc không hợp lệ → dùng host key cố định trong workflow."
+            HOST_KEYS="$VPS_HOST_KEY"
           fi
 
           install -m 700 -d ~/.ssh
