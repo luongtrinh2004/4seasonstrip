@@ -36,4 +36,19 @@ class UpdatePackageRequest extends FormRequest
             'gallery.*' => ['required', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max('5mb')],
         ];
     }
+
+    /**
+     * Tên trường hiển thị trong thông báo lỗi (khớp nhãn trên form).
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'title' => 'tên khách sạn',
+            'description' => 'dịch vụ bao gồm',
+            'destination' => 'ghi chú',
+            'price' => 'giá mỗi đêm',
+        ];
+    }
 }

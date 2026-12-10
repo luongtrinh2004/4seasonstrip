@@ -137,7 +137,7 @@ export default function PackageForm({
                         </CardHeader>
                         <CardContent className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="title">Tên tour</Label>
+                                <Label htmlFor="title">Tên khách sạn</Label>
                                 <Input
                                     id="title"
                                     name="title"
@@ -153,7 +153,9 @@ export default function PackageForm({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="description">Mô tả</Label>
+                                <Label htmlFor="description">
+                                    Dịch vụ bao gồm
+                                </Label>
                                 <Textarea
                                     id="description"
                                     name="description"
@@ -168,16 +170,14 @@ export default function PackageForm({
 
                             <div className="grid gap-5 md:grid-cols-3">
                                 <div className="grid gap-2 md:col-span-1">
-                                    <Label htmlFor="destination">
-                                        Điểm đến
-                                    </Label>
+                                    <Label htmlFor="destination">Ghi chú</Label>
                                     <Input
                                         id="destination"
                                         name="destination"
                                         defaultValue={
                                             packageData?.destination ?? ''
                                         }
-                                        placeholder="Vịnh Hạ Long, Quảng Ninh"
+                                        placeholder="Ví dụ: Gần biển, có hồ bơi"
                                         required
                                     />
                                     <InputError message={errors.destination} />
@@ -205,7 +205,7 @@ export default function PackageForm({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="price">
-                                        Giá mỗi khách (VND)
+                                        Giá mỗi đêm (VND)
                                     </Label>
                                     <Input
                                         id="price"

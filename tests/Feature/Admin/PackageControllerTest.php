@@ -140,6 +140,30 @@ describe('create and update', function () {
         $this->assertDatabaseCount('media', 0);
     });
 
+    test('validation messages use the hotel field names shown on the form', function () {
+        $admin = packageUser('admin@travel.com');
+
+        $this->actingAs($admin)
+            ->post(route('admin.packages.store'), validPackagePayload([
+                'title' => '',
+                'description' => '',
+                'destination' => '',
+                'price' => '',
+            ]))
+            ->assertSessionHasErrors([
+                'title' => 'Vui lòng nhập tên khách sạn.',
+                'description' => 'Vui lòng nhập dịch vụ bao gồm.',
+                'destination' => 'Vui lòng nhập ghi chú.',
+                'price' => 'Vui lòng nhập giá mỗi đêm.',
+            ]);
+
+        $package = Package::factory()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.packages.update', $package), validPackagePayload(['title' => '']))
+            ->assertSessionHasErrors(['title' => 'Vui lòng nhập tên khách sạn.']);
+    });
+
     test('admin can update a package replace its cover and add gallery images', function () {
         Storage::fake('public');
         $admin = packageUser('admin@travel.com');
