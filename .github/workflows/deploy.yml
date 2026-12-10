@@ -76,12 +76,27 @@ jobs:
             echo "::error::Chưa cấu hình secrets VPS_HOST / VPS_SSH_KEY / VPS_KNOWN_HOSTS."
             exit 1
           fi
+          # Chuẩn hóa giá trị dán vào Secrets (khoảng trắng, xuống dòng, "root@", thiếu IP đầu dòng…).
+          HOST="$(printf '%s' "$VPS_HOST" | tr -d '[:space:]')"
+          HOST="${HOST#root@}"
+          HOST_KEYS="$(printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' | grep -oE '(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa) [A-Za-z0-9+/=]+' || true)"
+          if [ -z "$HOST_KEYS" ]; then
+            echo "::error::VPS_KNOWN_HOSTS không chứa host key hợp lệ (cần dạng: <IP> ssh-ed25519 AAAA...)."
+            exit 1
+          fi
+
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$HOST_KEYS" | sed "s|^|${HOST} |" > ~/.ssh/known_hosts
+          ssh-keygen -lf ~/.ssh/known_hosts | awk '{print "Host key:", $2, $4}'
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::VPS_SSH_KEY không phải private key hợp lệ (cần đủ dòng BEGIN/END)."
+            exit 1
+          fi
+
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            -o ServerAliveInterval=30 "root@${VPS_HOST}" "deploy ${DEPLOY_SHA}" < "$RUNNER_TEMP/build.tgz"
+            -o ServerAliveInterval=30 "root@${HOST}" "deploy ${DEPLOY_SHA}" < "$RUNNER_TEMP/build.tgz"
 
       - name: Kiểm tra website
         run: |
